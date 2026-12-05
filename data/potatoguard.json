@@ -1,0 +1,692 @@
+{
+  "users": [
+    {
+      "id": "usr-demo-farmer",
+      "name": "Demo Farmer",
+      "email": "farmer@example.com",
+      "city": "Rawalpindi, Pakistan",
+      "createdAt": "2026-10-01T08:00:00.000Z",
+      "passwordHash": "f6bffdfa2b90015e5e93d0ebcebb0e6e:6b27f4d30d40b9c22e084e6ee3c55921ee3b7f30d25408e9100ec1b86ead1735a8b116103a24d9eb7035f11c02f3e459c070c5781f88e7afb8d3dca377134fa4"
+    }
+  ],
+  "farms": [
+    {
+      "id": "frm-rawalpindi-a",
+      "userId": "usr-demo-farmer",
+      "name": "Potato Field A",
+      "locationName": "Rawalpindi, Pakistan",
+      "latitude": 33.6007,
+      "longitude": 73.0679,
+      "areaAcres": 2.5,
+      "plantingDate": "2026-10-05",
+      "growthStage": "Tuber bulking",
+      "updatedAt": "2026-10-18T09:00:00.000Z"
+    },
+    {
+      "id": "frm-chakwal-b",
+      "userId": "usr-demo-farmer",
+      "name": "Chakwal Plot B",
+      "locationName": "Chakwal, Pakistan",
+      "latitude": 32.9328,
+      "longitude": 72.863,
+      "areaAcres": 4,
+      "plantingDate": "2026-10-12",
+      "growthStage": "Tuber initiation",
+      "updatedAt": "2026-10-18T09:00:00.000Z"
+    }
+  ],
+  "assessments": [
+    {
+      "id": "asm-ffd9cfcc-1a76-4f5e-9d25-4c09ff1b323d",
+      "userId": "usr-demo-farmer",
+      "farmId": "frm-rawalpindi-a",
+      "farmName": "Potato Field A",
+      "locationName": "Rawalpindi, Pakistan",
+      "growthStage": "Tuber bulking",
+      "assessedAt": "2026-12-05T19:26:07.370Z",
+      "riskLevel": "Low",
+      "temperatureCurrent": 11.9,
+      "relativeHumidityCurrent": 74,
+      "precipitation24h": 0,
+      "weatherSummary": "Min 6.5 °C, up to 17 h/day RH >= 90%, 7-day rain 32.1 mm",
+      "primaryRecommendation": "Conduct routine weekly scouting across lower leaves and shaded field margins.",
+      "evaluation": {
+        "riskLevel": "Low",
+        "ruleSetVersion": "Rule Set v1 (Hutton [1] · Thurston [2] · JHULSACAST [3])",
+        "huttonPeriodsFound": 0,
+        "thurstonFavorableDays": 0,
+        "jhulsacast7DayRh85Hours": 49,
+        "jhulsacast7DayTempHours": 162,
+        "reasons": [
+          "No two consecutive forecast days met both Hutton Criteria temperature and humidity minimums.",
+          "Forecast precipitation (32.1 mm across 1 rainy day(s)) can keep potato foliage wet longer."
+        ],
+        "contextualNotes": [
+          "Crop stage (Tuber bulking): Dense foliage slows leaf drying after dew or rain, making early lesion detection critical to protect yield formation."
+        ],
+        "matchedRules": [
+          {
+            "ruleId": "hutton-criteria",
+            "ruleName": "Hutton Criteria [1]",
+            "citation": "Dancey (2018)",
+            "met": false,
+            "detail": "Not met: no pair of consecutive days satisfied both min temp >= 10 °C and >= 6 hours of RH >= 90%."
+          },
+          {
+            "ruleId": "thurston-favorable",
+            "ruleName": "Thurston Favorable Period [2]",
+            "citation": "Thurston, Knutson & Eide (1958)",
+            "met": false,
+            "detail": "Not met: fewer than 10 hours/day with RH > 90% in the 15.6–25 °C range."
+          },
+          {
+            "ruleId": "jhulsacast-7day",
+            "ruleName": "JHULSACAST 7-Day Cumulative [3]",
+            "citation": "Arora, Ahmad & Singh (2013)",
+            "met": false,
+            "detail": "Not met: 7-day totals are 49/90 h RH > 85% and 162/115 h at 7.2–26.6 °C."
+          }
+        ],
+        "plainExplanation": "None of the documented Medium or High late blight risk thresholds are met in the current 7-day forecast window, keeping estimated weather risk low. Forecast rain (32.1 mm) may further prolong leaf wetness.",
+        "recommendations": [
+          "Conduct routine weekly scouting across lower leaves and shaded field margins.",
+          "Remove volunteer potato plants and cover or compost nearby cull piles.",
+          "Ensure drainage channels remain clear to prevent standing water after rainfall.",
+          "Record planting date and crop growth stage updates as canopy develops.",
+          "Because the crop is at tuber bulking, dense foliage slows canopy drying—prioritize inner-row inspection."
+        ],
+        "disclaimer": "Estimated risk only based on published weather rules and Open-Meteo forecasts. It does not confirm infection, guarantee prevention, or replace expert agricultural advice."
+      },
+      "dailySnapshot": [
+        {
+          "date": "2026-12-06",
+          "dayLabel": "Sun",
+          "minTemp": 7.7,
+          "maxTemp": 17.3,
+          "meanTemp": 11.6,
+          "meanRh": 76,
+          "hoursRh90": 7,
+          "hoursRh85": 9,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": false
+        },
+        {
+          "date": "2026-12-07",
+          "dayLabel": "Mon",
+          "minTemp": 6.7,
+          "maxTemp": 17.1,
+          "meanTemp": 10.9,
+          "meanRh": 74,
+          "hoursRh90": 0,
+          "hoursRh85": 5,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 23,
+          "precipitationSum": 0,
+          "huttonDayMet": false
+        },
+        {
+          "date": "2026-12-08",
+          "dayLabel": "Tue",
+          "minTemp": 6.8,
+          "maxTemp": 17.9,
+          "meanTemp": 11.3,
+          "meanRh": 68,
+          "hoursRh90": 0,
+          "hoursRh85": 0,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 22,
+          "precipitationSum": 0,
+          "huttonDayMet": false
+        },
+        {
+          "date": "2026-12-09",
+          "dayLabel": "Wed",
+          "minTemp": 6.5,
+          "maxTemp": 18.6,
+          "meanTemp": 11.7,
+          "meanRh": 64,
+          "hoursRh90": 0,
+          "hoursRh85": 0,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 21,
+          "precipitationSum": 0,
+          "huttonDayMet": false
+        },
+        {
+          "date": "2026-12-10",
+          "dayLabel": "Thu",
+          "minTemp": 10.1,
+          "maxTemp": 12.2,
+          "meanTemp": 11.3,
+          "meanRh": 88,
+          "hoursRh90": 17,
+          "hoursRh85": 18,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 31.2,
+          "huttonDayMet": true
+        },
+        {
+          "date": "2026-12-11",
+          "dayLabel": "Fri",
+          "minTemp": 9.6,
+          "maxTemp": 17.1,
+          "meanTemp": 12.5,
+          "meanRh": 83,
+          "hoursRh90": 9,
+          "hoursRh85": 11,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0.9,
+          "huttonDayMet": false
+        },
+        {
+          "date": "2026-12-12",
+          "dayLabel": "Sat",
+          "minTemp": 7.9,
+          "maxTemp": 16.2,
+          "meanTemp": 12,
+          "meanRh": 73,
+          "hoursRh90": 2,
+          "hoursRh85": 6,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": false
+        }
+      ],
+      "isSampleEntry": false
+    },
+    {
+      "id": "asm-sample-1",
+      "userId": "usr-demo-farmer",
+      "farmId": "frm-rawalpindi-a",
+      "farmName": "Potato Field A",
+      "locationName": "Rawalpindi, Pakistan",
+      "growthStage": "Tuber bulking",
+      "assessedAt": "2026-10-18T08:30:00.000Z",
+      "riskLevel": "Medium",
+      "temperatureCurrent": 21,
+      "relativeHumidityCurrent": 88,
+      "precipitation24h": 6.4,
+      "weatherSummary": "Min 11 °C, RH >= 90% for 7 h, rain 6.4 mm (illustrative sample)",
+      "primaryRecommendation": "Inspect fields; avoid late irrigation",
+      "evaluation": {
+        "riskLevel": "Medium",
+        "ruleSetVersion": "Rule Set v1 (Hutton [1] · Thurston [2] · JHULSACAST [3])",
+        "huttonPeriodsFound": 6,
+        "thurstonFavorableDays": 0,
+        "jhulsacast7DayRh85Hours": 49,
+        "jhulsacast7DayTempHours": 168,
+        "reasons": [
+          "Two consecutive days (Mon–Tue) satisfied Hutton Criteria (min temp >= 10 °C and >= 6 hours RH >= 90%).",
+          "Forecast precipitation (6.4 mm across 2 rainy day(s)) can keep potato foliage wet longer."
+        ],
+        "contextualNotes": [
+          "Crop stage (Tuber bulking): Dense foliage slows leaf drying after dew or rain, making early lesion detection critical to protect yield formation."
+        ],
+        "matchedRules": [
+          {
+            "ruleId": "hutton-criteria",
+            "ruleName": "Hutton Criteria [1]",
+            "citation": "Dancey (2018)",
+            "met": true,
+            "detail": "Met on Mon–Tue, Tue–Wed, Wed–Thu, Thu–Fri, Fri–Sat, Sat–Sun (2 consecutive days with min temp >= 10 °C and >= 6 h RH >= 90%)."
+          },
+          {
+            "ruleId": "thurston-favorable",
+            "ruleName": "Thurston Favorable Period [2]",
+            "citation": "Thurston, Knutson & Eide (1958)",
+            "met": false,
+            "detail": "Not met: fewer than 10 hours/day with RH > 90% in the 15.6–25 °C range."
+          },
+          {
+            "ruleId": "jhulsacast-7day",
+            "ruleName": "JHULSACAST 7-Day Cumulative [3]",
+            "citation": "Arora, Ahmad & Singh (2013)",
+            "met": false,
+            "detail": "Not met: 7-day totals are 49/90 h RH > 85% and 168/115 h at 7.2–26.6 °C."
+          }
+        ],
+        "plainExplanation": "Two consecutive forecast days meet the Hutton Criteria for potato late blight (minimum temperature >= 10 °C with at least 6 hours of relative humidity >= 90% each day). Forecast rain (6.4 mm) may further prolong leaf wetness.",
+        "recommendations": [
+          "Inspect fields for early water-soaked leaf lesions or white sporulation on leaf undersides within 2–3 days.",
+          "Avoid overhead irrigation late in the afternoon or evening so foliage dries before nightfall.",
+          "Prioritize scouting in low-lying, sheltered, or dense-canopy rows where humidity lingers.",
+          "Consult a local agricultural extension officer if suspicious lesions are observed.",
+          "Because the crop is at tuber bulking, dense foliage slows canopy drying—prioritize inner-row inspection."
+        ],
+        "disclaimer": "Estimated risk only based on published weather rules and Open-Meteo forecasts. It does not confirm infection, guarantee prevention, or replace expert agricultural advice."
+      },
+      "dailySnapshot": [
+        {
+          "date": "2026-10-12",
+          "dayLabel": "Mon",
+          "minTemp": 11,
+          "maxTemp": 20,
+          "meanTemp": 17,
+          "meanRh": 75,
+          "hoursRh90": 7,
+          "hoursRh85": 7,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 3.2,
+          "huttonDayMet": true
+        },
+        {
+          "date": "2026-10-13",
+          "dayLabel": "Tue",
+          "minTemp": 11,
+          "maxTemp": 20,
+          "meanTemp": 17,
+          "meanRh": 75,
+          "hoursRh90": 7,
+          "hoursRh85": 7,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 3.2,
+          "huttonDayMet": true
+        },
+        {
+          "date": "2026-10-14",
+          "dayLabel": "Wed",
+          "minTemp": 11,
+          "maxTemp": 20,
+          "meanTemp": 17,
+          "meanRh": 75,
+          "hoursRh90": 7,
+          "hoursRh85": 7,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": true
+        },
+        {
+          "date": "2026-10-15",
+          "dayLabel": "Thu",
+          "minTemp": 11,
+          "maxTemp": 20,
+          "meanTemp": 17,
+          "meanRh": 75,
+          "hoursRh90": 7,
+          "hoursRh85": 7,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": true
+        },
+        {
+          "date": "2026-10-16",
+          "dayLabel": "Fri",
+          "minTemp": 11,
+          "maxTemp": 20,
+          "meanTemp": 17,
+          "meanRh": 75,
+          "hoursRh90": 7,
+          "hoursRh85": 7,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": true
+        },
+        {
+          "date": "2026-10-17",
+          "dayLabel": "Sat",
+          "minTemp": 11,
+          "maxTemp": 20,
+          "meanTemp": 17,
+          "meanRh": 75,
+          "hoursRh90": 7,
+          "hoursRh85": 7,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": true
+        },
+        {
+          "date": "2026-10-18",
+          "dayLabel": "Sun",
+          "minTemp": 11,
+          "maxTemp": 20,
+          "meanTemp": 17,
+          "meanRh": 75,
+          "hoursRh90": 7,
+          "hoursRh85": 7,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": true
+        }
+      ],
+      "isSampleEntry": true
+    },
+    {
+      "id": "asm-sample-2",
+      "userId": "usr-demo-farmer",
+      "farmId": "frm-rawalpindi-a",
+      "farmName": "Potato Field A",
+      "locationName": "Rawalpindi, Pakistan",
+      "growthStage": "Tuber bulking",
+      "assessedAt": "2026-10-15T08:30:00.000Z",
+      "riskLevel": "Low",
+      "temperatureCurrent": 23,
+      "relativeHumidityCurrent": 64,
+      "precipitation24h": 0,
+      "weatherSummary": "Dry spell, RH mostly below 80% (illustrative sample)",
+      "primaryRecommendation": "Routine scouting",
+      "evaluation": {
+        "riskLevel": "Low",
+        "ruleSetVersion": "Rule Set v1 (Hutton [1] · Thurston [2] · JHULSACAST [3])",
+        "huttonPeriodsFound": 0,
+        "thurstonFavorableDays": 0,
+        "jhulsacast7DayRh85Hours": 14,
+        "jhulsacast7DayTempHours": 168,
+        "reasons": [
+          "No two consecutive forecast days met both Hutton Criteria temperature and humidity minimums.",
+          "Minimal forecast rainfall reduces prolonged leaf wetness from rain."
+        ],
+        "contextualNotes": [
+          "Crop stage (Tuber bulking): Dense foliage slows leaf drying after dew or rain, making early lesion detection critical to protect yield formation."
+        ],
+        "matchedRules": [
+          {
+            "ruleId": "hutton-criteria",
+            "ruleName": "Hutton Criteria [1]",
+            "citation": "Dancey (2018)",
+            "met": false,
+            "detail": "Not met: no pair of consecutive days satisfied both min temp >= 10 °C and >= 6 hours of RH >= 90%."
+          },
+          {
+            "ruleId": "thurston-favorable",
+            "ruleName": "Thurston Favorable Period [2]",
+            "citation": "Thurston, Knutson & Eide (1958)",
+            "met": false,
+            "detail": "Not met: fewer than 10 hours/day with RH > 90% in the 15.6–25 °C range."
+          },
+          {
+            "ruleId": "jhulsacast-7day",
+            "ruleName": "JHULSACAST 7-Day Cumulative [3]",
+            "citation": "Arora, Ahmad & Singh (2013)",
+            "met": false,
+            "detail": "Not met: 7-day totals are 14/90 h RH > 85% and 168/115 h at 7.2–26.6 °C."
+          }
+        ],
+        "plainExplanation": "None of the documented Medium or High late blight risk thresholds are met in the current 7-day forecast window, keeping estimated weather risk low.",
+        "recommendations": [
+          "Conduct routine weekly scouting across lower leaves and shaded field margins.",
+          "Remove volunteer potato plants and cover or compost nearby cull piles.",
+          "Ensure drainage channels remain clear to prevent standing water after rainfall.",
+          "Record planting date and crop growth stage updates as canopy develops.",
+          "Because the crop is at tuber bulking, dense foliage slows canopy drying—prioritize inner-row inspection."
+        ],
+        "disclaimer": "Estimated risk only based on published weather rules and Open-Meteo forecasts. It does not confirm infection, guarantee prevention, or replace expert agricultural advice."
+      },
+      "dailySnapshot": [
+        {
+          "date": "2026-10-12",
+          "dayLabel": "Mon",
+          "minTemp": 14,
+          "maxTemp": 23,
+          "meanTemp": 20,
+          "meanRh": 70,
+          "hoursRh90": 2,
+          "hoursRh85": 2,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": false
+        },
+        {
+          "date": "2026-10-13",
+          "dayLabel": "Tue",
+          "minTemp": 14,
+          "maxTemp": 23,
+          "meanTemp": 20,
+          "meanRh": 70,
+          "hoursRh90": 2,
+          "hoursRh85": 2,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": false
+        },
+        {
+          "date": "2026-10-14",
+          "dayLabel": "Wed",
+          "minTemp": 14,
+          "maxTemp": 23,
+          "meanTemp": 20,
+          "meanRh": 70,
+          "hoursRh90": 2,
+          "hoursRh85": 2,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": false
+        },
+        {
+          "date": "2026-10-15",
+          "dayLabel": "Thu",
+          "minTemp": 14,
+          "maxTemp": 23,
+          "meanTemp": 20,
+          "meanRh": 70,
+          "hoursRh90": 2,
+          "hoursRh85": 2,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": false
+        },
+        {
+          "date": "2026-10-16",
+          "dayLabel": "Fri",
+          "minTemp": 14,
+          "maxTemp": 23,
+          "meanTemp": 20,
+          "meanRh": 70,
+          "hoursRh90": 2,
+          "hoursRh85": 2,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": false
+        },
+        {
+          "date": "2026-10-17",
+          "dayLabel": "Sat",
+          "minTemp": 14,
+          "maxTemp": 23,
+          "meanTemp": 20,
+          "meanRh": 70,
+          "hoursRh90": 2,
+          "hoursRh85": 2,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": false
+        },
+        {
+          "date": "2026-10-18",
+          "dayLabel": "Sun",
+          "minTemp": 14,
+          "maxTemp": 23,
+          "meanTemp": 20,
+          "meanRh": 70,
+          "hoursRh90": 2,
+          "hoursRh85": 2,
+          "hoursThurstonFavorable": 0,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": false
+        }
+      ],
+      "isSampleEntry": true
+    },
+    {
+      "id": "asm-sample-3",
+      "userId": "usr-demo-farmer",
+      "farmId": "frm-rawalpindi-a",
+      "farmName": "Potato Field A",
+      "locationName": "Rawalpindi, Pakistan",
+      "growthStage": "Tuber bulking",
+      "assessedAt": "2026-10-09T08:30:00.000Z",
+      "riskLevel": "Medium",
+      "temperatureCurrent": 19,
+      "relativeHumidityCurrent": 94,
+      "precipitation24h": 11.2,
+      "weatherSummary": "Warm, humid, prolonged RH >= 90% (illustrative sample)",
+      "primaryRecommendation": "Intensive scouting; seek extension advice",
+      "evaluation": {
+        "riskLevel": "Medium",
+        "ruleSetVersion": "Rule Set v1 (Hutton [1] · Thurston [2] · JHULSACAST [3])",
+        "huttonPeriodsFound": 6,
+        "thurstonFavorableDays": 0,
+        "jhulsacast7DayRh85Hours": 84,
+        "jhulsacast7DayTempHours": 168,
+        "reasons": [
+          "Two consecutive days (Mon–Tue) satisfied Hutton Criteria (min temp >= 10 °C and >= 6 hours RH >= 90%).",
+          "Forecast precipitation (11.2 mm across 2 rainy day(s)) can keep potato foliage wet longer."
+        ],
+        "contextualNotes": [
+          "Crop stage (Tuber bulking): Dense foliage slows leaf drying after dew or rain, making early lesion detection critical to protect yield formation."
+        ],
+        "matchedRules": [
+          {
+            "ruleId": "hutton-criteria",
+            "ruleName": "Hutton Criteria [1]",
+            "citation": "Dancey (2018)",
+            "met": true,
+            "detail": "Met on Mon–Tue, Tue–Wed, Wed–Thu, Thu–Fri, Fri–Sat, Sat–Sun (2 consecutive days with min temp >= 10 °C and >= 6 h RH >= 90%)."
+          },
+          {
+            "ruleId": "thurston-favorable",
+            "ruleName": "Thurston Favorable Period [2]",
+            "citation": "Thurston, Knutson & Eide (1958)",
+            "met": false,
+            "detail": "Not met: fewer than 10 hours/day with RH > 90% in the 15.6–25 °C range."
+          },
+          {
+            "ruleId": "jhulsacast-7day",
+            "ruleName": "JHULSACAST 7-Day Cumulative [3]",
+            "citation": "Arora, Ahmad & Singh (2013)",
+            "met": false,
+            "detail": "Not met: 7-day totals are 84/90 h RH > 85% and 168/115 h at 7.2–26.6 °C."
+          }
+        ],
+        "plainExplanation": "Two consecutive forecast days meet the Hutton Criteria for potato late blight (minimum temperature >= 10 °C with at least 6 hours of relative humidity >= 90% each day). Forecast rain (11.2 mm) may further prolong leaf wetness.",
+        "recommendations": [
+          "Inspect fields for early water-soaked leaf lesions or white sporulation on leaf undersides within 2–3 days.",
+          "Avoid overhead irrigation late in the afternoon or evening so foliage dries before nightfall.",
+          "Prioritize scouting in low-lying, sheltered, or dense-canopy rows where humidity lingers.",
+          "Consult a local agricultural extension officer if suspicious lesions are observed.",
+          "Because the crop is at tuber bulking, dense foliage slows canopy drying—prioritize inner-row inspection."
+        ],
+        "disclaimer": "Estimated risk only based on published weather rules and Open-Meteo forecasts. It does not confirm infection, guarantee prevention, or replace expert agricultural advice."
+      },
+      "dailySnapshot": [
+        {
+          "date": "2026-10-12",
+          "dayLabel": "Mon",
+          "minTemp": 17,
+          "maxTemp": 26,
+          "meanTemp": 23,
+          "meanRh": 80,
+          "hoursRh90": 12,
+          "hoursRh85": 12,
+          "hoursThurstonFavorable": 8,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 5.6,
+          "huttonDayMet": true
+        },
+        {
+          "date": "2026-10-13",
+          "dayLabel": "Tue",
+          "minTemp": 17,
+          "maxTemp": 26,
+          "meanTemp": 23,
+          "meanRh": 80,
+          "hoursRh90": 12,
+          "hoursRh85": 12,
+          "hoursThurstonFavorable": 8,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 5.6,
+          "huttonDayMet": true
+        },
+        {
+          "date": "2026-10-14",
+          "dayLabel": "Wed",
+          "minTemp": 17,
+          "maxTemp": 26,
+          "meanTemp": 23,
+          "meanRh": 80,
+          "hoursRh90": 12,
+          "hoursRh85": 12,
+          "hoursThurstonFavorable": 8,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": true
+        },
+        {
+          "date": "2026-10-15",
+          "dayLabel": "Thu",
+          "minTemp": 17,
+          "maxTemp": 26,
+          "meanTemp": 23,
+          "meanRh": 80,
+          "hoursRh90": 12,
+          "hoursRh85": 12,
+          "hoursThurstonFavorable": 8,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": true
+        },
+        {
+          "date": "2026-10-16",
+          "dayLabel": "Fri",
+          "minTemp": 17,
+          "maxTemp": 26,
+          "meanTemp": 23,
+          "meanRh": 80,
+          "hoursRh90": 12,
+          "hoursRh85": 12,
+          "hoursThurstonFavorable": 8,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": true
+        },
+        {
+          "date": "2026-10-17",
+          "dayLabel": "Sat",
+          "minTemp": 17,
+          "maxTemp": 26,
+          "meanTemp": 23,
+          "meanRh": 80,
+          "hoursRh90": 12,
+          "hoursRh85": 12,
+          "hoursThurstonFavorable": 8,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": true
+        },
+        {
+          "date": "2026-10-18",
+          "dayLabel": "Sun",
+          "minTemp": 17,
+          "maxTemp": 26,
+          "meanTemp": 23,
+          "meanRh": 80,
+          "hoursRh90": 12,
+          "hoursRh85": 12,
+          "hoursThurstonFavorable": 8,
+          "hoursJhulsacastTemp": 24,
+          "precipitationSum": 0,
+          "huttonDayMet": true
+        }
+      ],
+      "isSampleEntry": true
+    }
+  ]
+}

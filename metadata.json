@@ -1,0 +1,6 @@
+{
+  "name": "PotatoGuard AI",
+  "description": "A Weather-Based Potato Disease Early Warning and Crop Advisory System using Open-Meteo forecasts and documented late blight rules.",
+  "requestFramePermissions": ["geolocation"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
