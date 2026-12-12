@@ -11,30 +11,19 @@ export default function handler(req: IncomingMessage, res: ServerResponse) {
   if (
     decodedPath === '/api/index' ||
     decodedPath === '/api/index.js' ||
-    decodedPath === '/api/[...all]' ||
-    decodedPath === '/api/[...all].js' ||
     decodedPath === '/api'
   ) {
-    const rawAll = parsed.searchParams.getAll('...all');
-    const rawAllAlt = parsed.searchParams.getAll('all');
-    const subParts = rawAll.length > 0 ? rawAll : rawAllAlt;
-    const subPath =
-      subParts.length > 0
-        ? subParts.join('/')
-        : (parsed.searchParams.get('path') ?? '');
-
+    const subPath = parsed.searchParams.get('path') ?? '';
     if (subPath) {
-      parsed.searchParams.delete('...all');
-      parsed.searchParams.delete('all');
       parsed.searchParams.delete('path');
       const qs = parsed.searchParams.toString();
       const cleanSub = subPath.replace(/^\/+/, '');
       req.url = `/api/${cleanSub}${qs ? `?${qs}` : ''}`;
     }
-  } else if (!decodedPath.startsWith('/api/') && decodedPath !== '/api') {
+  } else if (parsed.searchParams.has('path')) {
+    parsed.searchParams.delete('path');
     const qs = parsed.searchParams.toString();
-    const cleanPath = decodedPath.replace(/^\/+/, '');
-    req.url = `/api/${cleanPath}${qs ? `?${qs}` : ''}`;
+    req.url = `${parsed.pathname}${qs ? `?${qs}` : ''}`;
   }
 
   return app(req, res);
