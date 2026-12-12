@@ -39,6 +39,11 @@ async function apiRequest<T>(path: string, options: RequestInit = {}): Promise<T
     try {
       data = JSON.parse(text) as Record<string, unknown>;
     } catch {
+      if (res.status === 404) {
+        throw new Error(
+          'Server API route not found (404). Make sure the api/ folder and vercel.json are deployed from your project root (not dist/ only) and redeploy.'
+        );
+      }
       throw new Error(`Unexpected response from server (${res.status})`);
     }
   }
