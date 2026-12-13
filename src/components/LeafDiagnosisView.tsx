@@ -195,11 +195,11 @@ export function LeafDiagnosisView({ activeFarm, evaluation }: LeafDiagnosisViewP
           </p>
         </div>
 
-        <div className="inline-flex items-center p-1 bg-emerald-950/[0.06] dark:bg-[#061A14]/70 border border-emerald-950/12 dark:border-white/15 rounded-xl self-start shrink-0 relative">
+        <div className="grid grid-cols-2 sm:inline-flex w-full sm:w-auto items-center p-1 bg-emerald-950/[0.06] dark:bg-[#061A14]/70 border border-emerald-950/12 dark:border-white/15 rounded-xl self-start shrink-0 relative gap-1 sm:gap-0">
           <button
             type="button"
             onClick={() => setSubTab('scanner')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap text-center cursor-pointer ${
               subTab === 'scanner'
                 ? 'bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] text-white shadow-sm'
                 : 'text-slate-700 dark:text-[#D6EBDC] hover:bg-white/60 dark:hover:bg-white/[0.08]'
@@ -210,13 +210,13 @@ export function LeafDiagnosisView({ activeFarm, evaluation }: LeafDiagnosisViewP
           <button
             type="button"
             onClick={() => setSubTab('pipeline')}
-            className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap cursor-pointer ${
+            className={`px-3 sm:px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap text-center cursor-pointer ${
               subTab === 'pipeline'
                 ? 'bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] text-white shadow-sm'
                 : 'text-slate-700 dark:text-[#D6EBDC] hover:bg-white/60 dark:hover:bg-white/[0.08]'
             }`}
           >
-            Kaggle Model Training
+            Kaggle Model
           </button>
         </div>
       </section>

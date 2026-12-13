@@ -258,7 +258,161 @@ export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewPro
     GROWTH_STAGE_TIMELINE.find((s) => s.key === selectedStage) ?? GROWTH_STAGE_TIMELINE[2];
 
   return (
-    <div className="min-h-screen pg-forest-bg text-slate-900 dark:text-[#F1F8F2] transition-colors duration-200">
+    <div className="min-h-screen overflow-x-clip pg-forest-bg text-slate-900 dark:text-[#F1F8F2] transition-colors duration-200">
+      {/* Prominent Full-Width Sticky Top Navigation Bar */}
+      <header className="sticky top-0 z-40 w-full bg-white/95 dark:bg-[#051B14]/94 backdrop-blur-xl border-b border-[#0D5224]/15 dark:border-[#A7D86C]/20 shadow-[0_4px_24px_rgba(13,82,36,0.08)] dark:shadow-[0_6px_28px_rgba(0,0,0,0.45)]">
+        <div className="max-w-[1280px] mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-3 lg:gap-8">
+          {/* Zone 1: Brand Wordmark */}
+          <a
+            href="#home"
+            className="flex items-center gap-2.5 text-slate-900 dark:text-white whitespace-nowrap shrink-0 min-w-0"
+          >
+            <span className="w-9 h-9 rounded-xl bg-[#0D5224] dark:bg-[#A7D86C]/20 border border-[#0D5224] dark:border-[#A7D86C]/40 text-white dark:text-[#A7D86C] flex items-center justify-center shrink-0 shadow-xs">
+              <Leaf className="w-4 h-4" aria-hidden="true" />
+            </span>
+            <span className="text-[15px] sm:text-lg font-bold tracking-tight">
+              PotatoGuard AI
+            </span>
+          </a>
+
+          {/* Zone 2: Desktop Navigation Links */}
+          <nav
+            className="hidden lg:flex items-center gap-7 text-sm font-semibold text-slate-700 dark:text-[#D6EBDC]"
+            aria-label="Primary navigation"
+          >
+            <a
+              href="#gallery"
+              className="py-1 border-b-2 border-transparent hover:border-[#0D5224] dark:hover:border-[#A7D86C] hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
+            >
+              Potato Fields
+            </a>
+            <a
+              href="#spot-disease"
+              className="py-1 border-b-2 border-transparent hover:border-[#0D5224] dark:hover:border-[#A7D86C] hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
+            >
+              Spot Disease
+            </a>
+            <a
+              href="#growth-stages"
+              className="py-1 border-b-2 border-transparent hover:border-[#0D5224] dark:hover:border-[#A7D86C] hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
+            >
+              Crop Stages
+            </a>
+            <a
+              href="#features"
+              className="py-1 border-b-2 border-transparent hover:border-[#0D5224] dark:hover:border-[#A7D86C] hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
+            >
+              Features
+            </a>
+            <a
+              href="#rules"
+              className="py-1 border-b-2 border-transparent hover:border-[#0D5224] dark:hover:border-[#A7D86C] hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
+            >
+              Science
+            </a>
+          </nav>
+
+          {/* Zone 3: Primary Controls */}
+          <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => onOpenAuth('login')}
+              className="hidden md:inline-flex px-3.5 py-2 text-xs font-semibold text-slate-800 dark:text-[#E5F4E8] hover:text-[#0D5224] dark:hover:text-white hover:bg-emerald-950/[0.05] dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Log In
+            </button>
+            <button
+              type="button"
+              onClick={() => onOpenAuth('register')}
+              className="hidden min-[360px]:inline-flex px-3 sm:px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#0D5224] to-[#1D7339] dark:from-[#6E8F3E] dark:to-[#87AB4E] hover:from-[#12682F] hover:to-[#238644] dark:hover:from-[#7A9E46] dark:hover:to-[#96BC59] rounded-lg shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
+            >
+              Get Started
+            </button>
+            <ThemeToggleButton theme={theme} onToggle={onToggleTheme} compactOnMobile />
+            <button
+              type="button"
+              onClick={() => setMobileMenuOpen((v) => !v)}
+              aria-expanded={mobileMenuOpen}
+              aria-label="Toggle navigation menu"
+              className="lg:hidden w-9 h-9 inline-flex items-center justify-center text-slate-800 dark:text-white bg-slate-100 dark:bg-white/10 border border-slate-300 dark:border-white/20 rounded-lg cursor-pointer shrink-0"
+            >
+              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Full-Width Mobile Dropdown Panel */}
+        {mobileMenuOpen && (
+          <div className="lg:hidden border-t border-slate-200 dark:border-white/12 bg-white/98 dark:bg-[#051B14]/98 backdrop-blur-xl px-4 py-4 shadow-xl">
+            <nav className="space-y-1 text-sm font-semibold text-slate-800 dark:text-[#E5F4E8]" aria-label="Mobile navigation">
+              <a
+                href="#gallery"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between min-h-[44px] px-3 rounded-xl hover:bg-emerald-50 dark:hover:bg-white/[0.08] hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
+              >
+                <span>Potato Fields</span>
+                <ArrowRight className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+              </a>
+              <a
+                href="#spot-disease"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between min-h-[44px] px-3 rounded-xl hover:bg-emerald-50 dark:hover:bg-white/[0.08] hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
+              >
+                <span>Spot Disease</span>
+                <ArrowRight className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+              </a>
+              <a
+                href="#growth-stages"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between min-h-[44px] px-3 rounded-xl hover:bg-emerald-50 dark:hover:bg-white/[0.08] hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
+              >
+                <span>Crop Stages</span>
+                <ArrowRight className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+              </a>
+              <a
+                href="#features"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between min-h-[44px] px-3 rounded-xl hover:bg-emerald-50 dark:hover:bg-white/[0.08] hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
+              >
+                <span>Features</span>
+                <ArrowRight className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+              </a>
+              <a
+                href="#rules"
+                onClick={() => setMobileMenuOpen(false)}
+                className="flex items-center justify-between min-h-[44px] px-3 rounded-xl hover:bg-emerald-50 dark:hover:bg-white/[0.08] hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
+              >
+                <span>Science</span>
+                <ArrowRight className="w-3.5 h-3.5 opacity-60" aria-hidden="true" />
+              </a>
+            </nav>
+
+            <div className="mt-4 pt-4 border-t border-slate-200 dark:border-white/12 grid grid-cols-2 gap-2.5">
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenAuth('login');
+                }}
+                className="min-h-[44px] px-4 py-2.5 text-xs font-semibold text-[#0D5224] dark:text-white bg-emerald-50 dark:bg-white/10 border border-[#CBE6AB] dark:border-white/20 rounded-xl text-center cursor-pointer"
+              >
+                Log In
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenAuth('register');
+                }}
+                className="min-h-[44px] px-4 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-[#0D5224] to-[#1D7339] dark:from-[#6E8F3E] dark:to-[#87AB4E] rounded-xl text-center shadow-sm cursor-pointer"
+              >
+                Create Free Account
+              </button>
+            </div>
+          </div>
+        )}
+      </header>
+
       {/* Hero Stage: Bright White Daylight Veil in Light Mode, Deep Forest Emerald in Dark Mode */}
       <div className="relative overflow-hidden bg-white dark:bg-[#061A14] border-b border-slate-200 dark:border-white/10">
         <img
@@ -276,144 +430,18 @@ export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewPro
           className="absolute inset-0 bg-gradient-to-r from-white/96 via-white/82 to-white/40 dark:from-[#04140F]/84 dark:via-[#072219]/48 dark:to-[#04140F]/72"
         />
 
-        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 pt-5 pb-14 sm:pb-20">
-          {/* Floating Glass Top Bar */}
-          <header className="flex items-center justify-between gap-4 sm:gap-6 px-4 sm:px-7 py-3.5 rounded-2xl bg-white/92 dark:bg-[#072219]/70 backdrop-blur-xl border border-slate-200/90 dark:border-white/18 shadow-sm dark:shadow-lg">
-            <a
-              href="#home"
-              className="flex items-center gap-2.5 text-slate-900 dark:text-white whitespace-nowrap shrink-0"
-            >
-              <span className="w-8 h-8 rounded-full bg-[#F2F9E9] dark:bg-white/10 border border-[#CBE6AB] dark:border-white/20 text-[#0D5224] dark:text-[#A7D86C] flex items-center justify-center shrink-0">
-                <Leaf className="w-4 h-4" aria-hidden="true" />
-              </span>
-              <span className="text-base sm:text-lg font-bold tracking-tight">PotatoGuard AI</span>
-            </a>
-
-            <nav
-              className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-700 dark:text-[#D6EBDC]"
-              aria-label="Primary navigation"
-            >
-              <a
-                href="#gallery"
-                className="hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
-              >
-                Potato Fields
-              </a>
-              <a
-                href="#spot-disease"
-                className="hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
-              >
-                Spot Disease
-              </a>
-              <a
-                href="#growth-stages"
-                className="hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
-              >
-                Crop Stages
-              </a>
-              <a
-                href="#features"
-                className="hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
-              >
-                Features
-              </a>
-              <a
-                href="#rules"
-                className="hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
-              >
-                Science
-              </a>
-            </nav>
-
-            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
-              <button
-                type="button"
-                onClick={() => onOpenAuth('login')}
-                className="hidden sm:inline-flex px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-[#E5F4E8] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Log In
-              </button>
-              <button
-                type="button"
-                onClick={() => onOpenAuth('register')}
-                className="px-3.5 sm:px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] hover:from-[#7A9E46] hover:to-[#96BC59] rounded-lg shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
-              >
-                Get Started
-              </button>
-              <ThemeToggleButton theme={theme} onToggle={onToggleTheme} overHero />
-              <button
-                type="button"
-                onClick={() => setMobileMenuOpen((v) => !v)}
-                aria-label="Toggle navigation menu"
-                className="lg:hidden p-2 text-slate-800 dark:text-white bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-lg cursor-pointer"
-              >
-                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-              </button>
-            </div>
-          </header>
-
-          {/* Mobile Dropdown Navigation */}
-          {mobileMenuOpen && (
-            <div className="lg:hidden mt-3 rounded-xl px-5 py-4 space-y-2 text-sm font-medium text-slate-800 dark:text-[#E5F4E8] bg-white/95 dark:bg-[#072219]/92 backdrop-blur-xl border border-slate-200 dark:border-white/18 shadow-lg">
-              <a
-                href="#gallery"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-1.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
-              >
-                Potato Fields
-              </a>
-              <a
-                href="#spot-disease"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-1.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
-              >
-                Spot Disease
-              </a>
-              <a
-                href="#growth-stages"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-1.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
-              >
-                Crop Stages
-              </a>
-              <a
-                href="#features"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-1.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
-              >
-                Features
-              </a>
-              <a
-                href="#rules"
-                onClick={() => setMobileMenuOpen(false)}
-                className="block py-1.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
-              >
-                Science
-              </a>
-              <button
-                type="button"
-                onClick={() => {
-                  setMobileMenuOpen(false);
-                  onOpenAuth('login');
-                }}
-                className="block w-full text-left py-1.5 font-semibold text-[#0D5224] dark:text-[#A7D86C]"
-              >
-                Log In to Farm Account
-              </button>
-            </div>
-          )}
-
+        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 pt-8 sm:pt-12 pb-12 sm:pb-18">
           {/* Hero Content Split */}
           <section
             id="home"
-            className="mt-10 sm:mt-14 lg:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
+            className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
           >
             <div className="lg:col-span-8 max-w-2xl">
               <div className="text-xs font-semibold text-[#0D5224] dark:text-[#A7D86C] tracking-wider uppercase mb-3">
                 PotatoGuard AI · Smart Potato Farm Protection
               </div>
 
-              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.65rem] font-bold leading-[1.04] tracking-tight text-slate-900 dark:text-white text-balance">
+              <h1 className="font-display text-[2rem] min-[400px]:text-4xl sm:text-5xl lg:text-[3.65rem] font-bold leading-[1.06] tracking-tight text-slate-900 dark:text-white text-balance">
                 Guard Every Potato Harvest{' '}
                 <span className="text-[#156B34] dark:text-[#A7D86C]">Before Blight Strikes</span>
               </h1>
@@ -428,11 +456,11 @@ export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewPro
                 Built specifically for potato growers. PotatoGuard AI watches live temperature, dew, and humidity over your potato plots and pairs 7-day Late Blight alerts with instant leaf photo screening.
               </p>
 
-              <div className="mt-7 flex flex-wrap items-center gap-3.5">
+              <div className="mt-7 flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
                 <button
                   type="button"
                   onClick={() => onOpenAuth('register')}
-                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] hover:from-[#7A9E46] hover:to-[#96BC59] rounded-xl shadow-md transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center gap-2 px-6 py-3.5 sm:py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] hover:from-[#7A9E46] hover:to-[#96BC59] rounded-xl shadow-md transition-all whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   <span>Create Free Account</span>
                   <ArrowRight className="w-4 h-4" aria-hidden="true" />
@@ -441,7 +469,7 @@ export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewPro
                 <button
                   type="button"
                   onClick={() => onOpenAuth('login')}
-                  className="px-5 py-3 text-sm font-semibold text-[#0D5224] dark:text-white bg-white/95 hover:bg-emerald-50 dark:bg-white/[0.12] dark:hover:bg-white/[0.2] border border-slate-300 dark:border-white/25 backdrop-blur-md rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center justify-center px-5 py-3.5 sm:py-3 text-sm font-semibold text-[#0D5224] dark:text-white bg-white/95 hover:bg-emerald-50 dark:bg-white/[0.12] dark:hover:bg-white/[0.2] border border-slate-300 dark:border-white/25 backdrop-blur-md rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   Explore Demo Field
                 </button>
@@ -450,8 +478,8 @@ export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewPro
 
             {/* Right Vertical Frosted Glass Highlight Stack */}
             <div className="lg:col-span-4 flex lg:justify-end">
-              <div className="w-full sm:w-auto lg:w-64 rounded-2xl p-4 sm:p-5 grid grid-cols-3 lg:grid-cols-1 gap-4 lg:gap-0 lg:divide-y divide-slate-200 dark:divide-white/15 bg-white/92 dark:bg-[#08241B]/72 backdrop-blur-xl border border-slate-200/90 dark:border-white/18 shadow-lg dark:shadow-xl">
-                <div className="flex flex-col lg:flex-row items-center gap-2.5 lg:gap-3.5 lg:pb-4 text-center lg:text-left">
+              <div className="w-full lg:w-64 rounded-2xl p-4 sm:p-5 grid grid-cols-1 sm:grid-cols-3 lg:grid-cols-1 divide-y sm:divide-y-0 sm:divide-x lg:divide-x-0 lg:divide-y divide-slate-200 dark:divide-white/15 bg-white/92 dark:bg-[#08241B]/72 backdrop-blur-xl border border-slate-200/90 dark:border-white/18 shadow-lg dark:shadow-xl">
+                <div className="flex flex-row sm:flex-col lg:flex-row items-center gap-3.5 sm:gap-2.5 lg:gap-3.5 pb-3.5 sm:pb-0 sm:pr-3 lg:pr-0 lg:pb-4 text-left sm:text-center lg:text-left">
                   <span className="w-11 h-11 rounded-full bg-[#F2F9E9] dark:bg-white/[0.08] border border-[#CFE6B0] dark:border-white/20 flex items-center justify-center text-[#0D5224] dark:text-[#A7D86C] shrink-0">
                     <CloudSun className="w-5 h-5" aria-hidden="true" />
                   </span>
@@ -465,7 +493,7 @@ export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewPro
                   </div>
                 </div>
 
-                <div className="flex flex-col lg:flex-row items-center gap-2.5 lg:gap-3.5 lg:py-4 text-center lg:text-left">
+                <div className="flex flex-row sm:flex-col lg:flex-row items-center gap-3.5 sm:gap-2.5 lg:gap-3.5 py-3.5 sm:py-0 sm:px-3 lg:px-0 lg:py-4 text-left sm:text-center lg:text-left">
                   <span className="w-11 h-11 rounded-full bg-[#F2F9E9] dark:bg-white/[0.08] border border-[#CFE6B0] dark:border-white/20 flex items-center justify-center text-[#0D5224] dark:text-[#A7D86C] shrink-0">
                     <ShieldCheck className="w-5 h-5" aria-hidden="true" />
                   </span>
@@ -479,7 +507,7 @@ export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewPro
                   </div>
                 </div>
 
-                <div className="flex flex-col lg:flex-row items-center gap-2.5 lg:gap-3.5 lg:pt-4 text-center lg:text-left">
+                <div className="flex flex-row sm:flex-col lg:flex-row items-center gap-3.5 sm:gap-2.5 lg:gap-3.5 pt-3.5 sm:pt-0 sm:pl-3 lg:pl-0 lg:pt-4 text-left sm:text-center lg:text-left">
                   <span className="w-11 h-11 rounded-full bg-[#F2F9E9] dark:bg-white/[0.08] border border-[#CFE6B0] dark:border-white/20 flex items-center justify-center text-[#0D5224] dark:text-[#A7D86C] shrink-0">
                     <ScanSearch className="w-5 h-5" aria-hidden="true" />
                   </span>
@@ -542,33 +570,33 @@ export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewPro
             ))}
           </div>
 
-          <div className="pt-5 border-t border-slate-200 dark:border-white/12 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-white/12">
-            <div className="px-4 py-3 sm:px-6 text-center">
-              <div className="text-lg sm:text-xl font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+          <div className="pt-5 border-t border-slate-200 dark:border-white/12 grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+            <div className="p-3.5 sm:px-5 sm:py-4 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 text-center">
+              <div className="text-base sm:text-xl font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
                 3 Models
               </div>
               <div className="mt-1 text-xs sm:text-sm font-medium text-slate-600 dark:text-[#D6EBDC]">
                 Hutton, Thurston &amp; JHULSACAST rules
               </div>
             </div>
-            <div className="px-4 py-3 sm:px-6 text-center">
-              <div className="text-lg sm:text-xl font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+            <div className="p-3.5 sm:px-5 sm:py-4 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 text-center">
+              <div className="text-base sm:text-xl font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
                 168 Hours
               </div>
               <div className="mt-1 text-xs sm:text-sm font-medium text-slate-600 dark:text-[#D6EBDC]">
                 Hourly temperature, rain &amp; 90% RH horizon
               </div>
             </div>
-            <div className="px-4 py-3 sm:px-6 text-center">
-              <div className="text-lg sm:text-xl font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+            <div className="p-3.5 sm:px-5 sm:py-4 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 text-center">
+              <div className="text-base sm:text-xl font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
                 3 Classes
               </div>
               <div className="mt-1 text-xs sm:text-sm font-medium text-slate-600 dark:text-[#D6EBDC]">
                 Early Blight, Late Blight &amp; Healthy leaf check
               </div>
             </div>
-            <div className="px-4 py-3 sm:px-6 text-center">
-              <div className="text-lg sm:text-xl font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+            <div className="p-3.5 sm:px-5 sm:py-4 rounded-xl bg-slate-50/80 dark:bg-white/[0.04] border border-slate-200/70 dark:border-white/10 text-center">
+              <div className="text-base sm:text-xl font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
                 Satellite Map
               </div>
               <div className="mt-1 text-xs sm:text-sm font-medium text-slate-600 dark:text-[#D6EBDC]">
@@ -597,7 +625,7 @@ export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewPro
             <div
               role="tablist"
               aria-label="Select potato leaf condition to inspect"
-              className="inline-flex flex-wrap items-center p-1 bg-emerald-950/[0.06] dark:bg-[#061A14]/75 border border-slate-200 dark:border-white/15 rounded-xl self-start shrink-0"
+              className="grid grid-cols-3 sm:inline-flex w-full sm:w-auto items-center p-1 bg-emerald-950/[0.06] dark:bg-[#061A14]/75 border border-slate-200 dark:border-white/15 rounded-xl self-start shrink-0 gap-1 sm:gap-0"
             >
               {(['healthy', 'early', 'late'] as const).map((key) => {
                 const item = DISEASE_COMPARISON[key];
@@ -609,13 +637,14 @@ export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewPro
                     role="tab"
                     aria-selected={isActive}
                     onClick={() => setSelectedDisease(key)}
-                    className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                    className={`px-2 sm:px-3.5 py-2.5 sm:py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap text-center cursor-pointer ${
                       isActive
                         ? 'bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] text-white shadow-sm'
                         : 'text-slate-700 dark:text-[#D6EBDC] hover:bg-white/70 dark:hover:bg-white/[0.08]'
                     }`}
                   >
-                    {item.label}
+                    <span className="sm:hidden">{item.shortTitle}</span>
+                    <span className="hidden sm:inline">{item.label}</span>
                   </button>
                 );
               })}
@@ -752,7 +781,7 @@ export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewPro
           </div>
 
           {/* 5-Stage Interactive Step Selector */}
-          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-2.5 sm:gap-3">
             {GROWTH_STAGE_TIMELINE.map((stage) => {
               const active = selectedStage === stage.key;
               return (
@@ -760,7 +789,7 @@ export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewPro
                   key={stage.key}
                   type="button"
                   onClick={() => setSelectedStage(stage.key)}
-                  className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
+                  className={`text-left p-3.5 sm:p-4 rounded-xl border transition-all cursor-pointer last:col-span-2 sm:last:col-span-1 ${
                     active
                       ? 'bg-gradient-to-br from-[#6E8F3E] to-[#87AB4E] text-white border-transparent shadow-md'
                       : 'bg-white/85 dark:bg-white/[0.05] text-slate-900 dark:text-white border-slate-200 dark:border-white/14 hover:bg-white dark:hover:bg-white/[0.09]'
@@ -1101,32 +1130,159 @@ export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewPro
           </div>
         </section>
 
-        {/* Quiet Footer Strip */}
-        <footer
-          id="about"
-          className="pt-6 border-t border-slate-200 dark:border-white/12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600 dark:text-[#9BBDA9]"
-        >
-          <div>
-            <span className="font-bold text-slate-900 dark:text-white">PotatoGuard AI</span> · Built for potato farmers, agricultural workers, students, and researchers (PMAS-Arid Agriculture University, Rawalpindi).
-          </div>
-          <div className="flex items-center gap-5 shrink-0">
-            <button
-              type="button"
-              onClick={() => onOpenAuth('login')}
-              className="font-semibold text-[#0D5224] dark:text-[#A7D86C] hover:underline cursor-pointer"
-            >
-              Farmer Login
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenAuth('register')}
-              className="font-semibold text-[#0D5224] dark:text-[#A7D86C] hover:underline cursor-pointer"
-            >
-              Register Farm
-            </button>
-          </div>
-        </footer>
       </div>
+
+      {/* Professional Full-Width Architectural Footer */}
+      <footer
+        id="about"
+        className="border-t border-slate-200 dark:border-white/12 bg-slate-50/95 dark:bg-[#04140F]/95 transition-colors duration-200"
+      >
+        <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-12 sm:py-16">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 lg:gap-10">
+            {/* Brand & Mission */}
+            <div className="sm:col-span-2 lg:col-span-4 space-y-4">
+              <a
+                href="#home"
+                className="inline-flex items-center gap-2.5 text-slate-900 dark:text-white"
+              >
+                <span className="w-9 h-9 rounded-xl bg-[#0D5224] dark:bg-[#A7D86C]/20 border border-[#0D5224] dark:border-[#A7D86C]/40 text-white dark:text-[#A7D86C] flex items-center justify-center shrink-0">
+                  <Leaf className="w-4 h-4" aria-hidden="true" />
+                </span>
+                <span className="text-lg font-bold tracking-tight">PotatoGuard AI</span>
+              </a>
+
+              <p className="text-sm text-slate-600 dark:text-[#B6D5C4] leading-relaxed max-w-sm">
+                Early-warning potato blight intelligence and instant leaf health screening built to protect field foliage and harvest tonnage across changing weather.
+              </p>
+
+              <div className="pt-1 text-xs text-slate-500 dark:text-[#9BBDA9] leading-relaxed">
+                Agronomic research foundation ·{' '}
+                <span className="font-semibold text-slate-700 dark:text-[#D6EBDC]">
+                  PMAS-Arid Agriculture University, Rawalpindi
+                </span>
+              </div>
+            </div>
+
+            {/* Platform Sections */}
+            <div className="lg:col-span-3 space-y-3.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                Platform
+              </h3>
+              <ul className="space-y-2 text-sm text-slate-600 dark:text-[#B6D5C4]">
+                <li>
+                  <a
+                    href="#gallery"
+                    className="inline-flex items-center py-0.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors"
+                  >
+                    Potato Field Gallery
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#spot-disease"
+                    className="inline-flex items-center py-0.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors"
+                  >
+                    Spot the Disease Guide
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#growth-stages"
+                    className="inline-flex items-center py-0.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors"
+                  >
+                    Crop Growth Stage Timeline
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#features"
+                    className="inline-flex items-center py-0.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors"
+                  >
+                    Core Capabilities
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="#rules"
+                    className="inline-flex items-center py-0.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors"
+                  >
+                    Scientific Risk Criteria
+                  </a>
+                </li>
+              </ul>
+            </div>
+
+            {/* Agronomic Models & Data */}
+            <div className="lg:col-span-3 space-y-3.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                Models &amp; Data
+              </h3>
+              <ul className="space-y-2 text-sm text-slate-600 dark:text-[#B6D5C4]">
+                <li>Hutton Criteria (48h Humid Streak)</li>
+                <li>Thurston Infection Period</li>
+                <li>JHULSACAST 7-Day Blight Rule</li>
+                <li>Open-Meteo 168h Hourly Feed</li>
+                <li>PlantVillage 3-Class Leaf Screening</li>
+              </ul>
+            </div>
+
+            {/* Grower Access */}
+            <div className="lg:col-span-2 space-y-3.5">
+              <h3 className="text-xs font-bold uppercase tracking-wider text-slate-900 dark:text-white">
+                Grower Portal
+              </h3>
+              <ul className="space-y-2 text-sm">
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth('login')}
+                    className="py-0.5 font-medium text-slate-700 dark:text-[#D6EBDC] hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors cursor-pointer text-left"
+                  >
+                    Farmer Sign In
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth('register')}
+                    className="py-0.5 font-medium text-slate-700 dark:text-[#D6EBDC] hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors cursor-pointer text-left"
+                  >
+                    Register Potato Farm
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={() => onOpenAuth('login')}
+                    className="py-0.5 font-medium text-slate-700 dark:text-[#D6EBDC] hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors cursor-pointer text-left"
+                  >
+                    Explore Demo Field
+                  </button>
+                </li>
+                <li>
+                  <button
+                    type="button"
+                    onClick={onToggleTheme}
+                    className="py-0.5 font-medium text-[#0D5224] dark:text-[#A7D86C] hover:underline transition-colors cursor-pointer text-left"
+                  >
+                    {theme === 'dark' ? 'Switch to Light Mode' : 'Switch to Dark Mode'}
+                  </button>
+                </li>
+              </ul>
+            </div>
+          </div>
+
+          {/* Bottom Copyright & Advisory Strip */}
+          <div className="mt-10 pt-6 border-t border-slate-200 dark:border-white/12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 text-xs text-slate-500 dark:text-[#9BBDA9]">
+            <div>
+              &copy; {new Date().getFullYear()} PotatoGuard AI · Smart Potato Farm Protection
+            </div>
+            <div>
+              Field decision support · Consult a local agronomist before chemical spraying
+            </div>
+          </div>
+        </div>
+      </footer>
     </div>
   );
 }
