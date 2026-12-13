@@ -1,535 +1,1126 @@
 import { useState } from 'react';
 import {
+  AlertTriangle,
   ArrowRight,
+  CheckCircle2,
   CloudSun,
+  Droplets,
   Leaf,
+  MapPin,
   Menu,
   ScanSearch,
+  ShieldAlert,
   ShieldCheck,
   Sprout,
   X,
 } from 'lucide-react';
+import { ThemeToggleButton } from './ThemeToggleButton';
 
 interface LandingViewProps {
+  theme: 'dark' | 'light';
+  onToggleTheme: () => void;
   onOpenAuth: (mode: 'login' | 'register') => void;
 }
 
-const HERO_IMG = '/assets/aistudio/image_543cd837.png';
+type DiseaseKey = 'healthy' | 'early' | 'late';
+type StageKey = 'emergence' | 'vegetative' | 'initiation' | 'bulking' | 'maturity';
+
+const HERO_IMG = '/src/assets/images/potato_farm_sunrise_hero_1797168822920.jpg';
+const SOIL_POTATOES_IMG = '/src/assets/images/fresh_potato_harvest_soil_1797168821618.jpg';
+const BLOSSOM_CANOPY_IMG = '/src/assets/images/potato_field_blossoms_1797168823323.jpg';
+const BASKET_POTATOES_IMG = '/src/assets/images/golden_potatoes_basket_1797168823471.jpg';
 const DEW_IMG = '/src/assets/images/potato_leaf_dew_1796500540733.jpg';
 const INSPECT_IMG = '/src/assets/images/farmer_inspecting_leaf_1796500541721.jpg';
 const HARVEST_IMG = '/src/assets/images/potato_harvest_crate_1796500541517.jpg';
 
-export function LandingView({ onOpenAuth }: LandingViewProps) {
+const LEAF_HEALTHY_IMG = '/src/assets/images/leaf_healthy_potato_1797169720153.jpg';
+const LEAF_EARLY_IMG = '/src/assets/images/leaf_early_blight_1797169719310.jpg';
+const LEAF_LATE_IMG = '/src/assets/images/leaf_late_blight_1797169719645.jpg';
+
+const POTATO_GALLERY = [
+  {
+    src: SOIL_POTATOES_IMG,
+    alt: 'Freshly dug golden-russet potatoes resting on rich dark soil beside green potato leaves',
+    title: 'Freshly Dug Tubers',
+    caption: 'Healthy tuber skin & soil moisture balance',
+  },
+  {
+    src: BLOSSOM_CANOPY_IMG,
+    alt: 'Lush green potato plant canopy with white potato flowers in morning sunlight',
+    title: 'Flowering Canopy',
+    caption: 'Tuber initiation stage when protection matters most',
+  },
+  {
+    src: DEW_IMG,
+    alt: 'Morning dew droplets resting on green potato leaves',
+    title: 'Dew & Leaf Watch',
+    caption: 'Tracking 90%+ humid hours before blight spots form',
+  },
+  {
+    src: BASKET_POTATOES_IMG,
+    alt: 'Woven farm baskets overflowing with freshly harvested golden and red potatoes',
+    title: 'Clean Field Harvest',
+    caption: 'Healthy golden & red potato yields protected to maturity',
+  },
+];
+
+const DISEASE_COMPARISON: Record<
+  DiseaseKey,
+  {
+    key: DiseaseKey;
+    label: string;
+    shortTitle: string;
+    plantVillageClass: string;
+    pathogen: string;
+    statusLabel: string;
+    badgeClasses: string;
+    StatusIcon: typeof CheckCircle2;
+    image: string;
+    alt: string;
+    summary: string;
+    signs: string[];
+    weatherTrigger: string;
+    actionTip: string;
+  }
+> = {
+  healthy: {
+    key: 'healthy',
+    label: 'Healthy Leaf',
+    shortTitle: 'Healthy',
+    plantVillageClass: 'Potato___Healthy',
+    pathogen: 'Clean potato foliage (Solanum tuberosum)',
+    statusLabel: 'SAFE FOLIAGE',
+    badgeClasses:
+      'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/35',
+    StatusIcon: CheckCircle2,
+    image: LEAF_HEALTHY_IMG,
+    alt: 'Healthy vibrant green potato compound leaf with serrated margins and clean veins',
+    summary:
+      'Uniform deep-green compound leaflets with crisp serrated edges and zero dark lesions, concentric rings, or chlorotic halos.',
+    signs: [
+      'Even green leaf color from stem to leaflet tip',
+      'No brown concentric bull’s-eye spots on older lower leaves',
+      'No water-soaked dark edges or pale mold on leaf undersides',
+    ],
+    weatherTrigger:
+      'Keep checking 7-day humidity forecasts—blight spores germinate rapidly once 90%+ RH persists across cool nights.',
+    actionTip: 'Maintain routine morning field walks and monitor hourly dew alerts.',
+  },
+  early: {
+    key: 'early',
+    label: 'Early Blight',
+    shortTitle: 'Early Blight',
+    plantVillageClass: 'Potato___Early_blight',
+    pathogen: 'Alternaria solani (fungal target-spot pathogen)',
+    statusLabel: 'MODERATE WATCH',
+    badgeClasses:
+      'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/35',
+    StatusIcon: AlertTriangle,
+    image: LEAF_EARLY_IMG,
+    alt: 'Potato leaf showing Early Blight brown concentric bullseye target rings with yellow border',
+    summary:
+      'Starts on older, lower leaves as dry dark-brown spots marked by distinct concentric bull’s-eye target rings and a narrow yellow halo.',
+    signs: [
+      'Circular dark brown lesions with crisp concentric target rings',
+      'Narrow yellowing halo framing each brown spot',
+      'Usually appears on older lower leaves before moving upward',
+    ],
+    weatherTrigger:
+      'Favored by warm days (20–29 °C) alternating with heavy morning dew or sprinkler irrigation.',
+    actionTip: 'Prune heavily spotted lower leaves, irrigate early in the day, and confirm via leaf scan.',
+  },
+  late: {
+    key: 'late',
+    label: 'Late Blight',
+    shortTitle: 'Late Blight',
+    plantVillageClass: 'Potato___Late_blight',
+    pathogen: 'Phytophthora infestans (fast-spreading oomycete)',
+    statusLabel: 'URGENT BLIGHT RISK',
+    badgeClasses:
+      'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-500/15 dark:text-rose-200 dark:border-rose-400/35',
+    StatusIcon: ShieldAlert,
+    image: LEAF_LATE_IMG,
+    alt: 'Potato leaf showing Late Blight dark water-soaked necrotic blotches spreading from the leaf edge',
+    summary:
+      'Rapidly expanding, irregular dark brown-to-black water-soaked blotches along leaf tips and margins that can defoliate fields within days.',
+    signs: [
+      'Irregular wet dark blotches starting at leaf margins or tips',
+      'Pale green-yellow border separating dying tissue from green leaf',
+      'White cottony mold visible on leaf undersides in damp mornings',
+    ],
+    weatherTrigger:
+      'Triggered by Hutton & JHULSACAST conditions: 10–25 °C temperatures with 90%+ air humidity and wet foliage.',
+    actionTip: 'Scout immediately across low-lying rows and consult your agronomist for rapid protection.',
+  },
+};
+
+const GROWTH_STAGE_TIMELINE: Array<{
+  key: StageKey;
+  step: string;
+  label: string;
+  daysWindow: string;
+  riskLabel: string;
+  riskColor: string;
+  headline: string;
+  description: string;
+  actions: string[];
+}> = [
+  {
+    key: 'emergence',
+    step: '01',
+    label: 'Emergence',
+    daysWindow: 'Days 1–20',
+    riskLabel: 'Low–Moderate',
+    riskColor: 'text-emerald-700 dark:text-emerald-300',
+    headline: 'Sprouts break soil and form initial green stems',
+    description:
+      'Early sprouts carry fewer leaves, but infected seed tubers or cool rainy soil can introduce spores right at emergence.',
+    actions: [
+      'Inspect emerging rows for dark stem lesions or weak shoots',
+      'Ensure ridges drain cleanly after heavy spring rain',
+      'Pin your field boundary early to log baseline weather',
+    ],
+  },
+  {
+    key: 'vegetative',
+    step: '02',
+    label: 'Vegetative',
+    daysWindow: 'Days 21–40',
+    riskLabel: 'Moderate',
+    riskColor: 'text-amber-700 dark:text-amber-300',
+    headline: 'Dense foliage closes the canopy between potato rows',
+    description:
+      'As compound leaves expand and overlap, morning dew lingers longer inside the lower canopy—creating ideal microclimate humidity.',
+    actions: [
+      'Watch 7-day 90%+ humidity hours closely as rows close',
+      'Avoid overhead watering late in the evening',
+      'Check shaded lower leaflets after cool, misty nights',
+    ],
+  },
+  {
+    key: 'initiation',
+    step: '03',
+    label: 'Tuber Initiation',
+    daysWindow: 'Days 41–60',
+    riskLabel: 'High Sensitivity',
+    riskColor: 'text-rose-700 dark:text-rose-300',
+    headline: 'Plants bloom and tiny underground tubers begin forming',
+    description:
+      'Foliage loss during flowering directly cuts the number of tubers set per hill. Both Early and Late Blight pressure climbs sharply.',
+    actions: [
+      'Run daily blight checks whenever Hutton days trigger',
+      'Scan any suspect leaf spots immediately in Leaf Vision AI',
+      'Keep field drainage furrows clear during wet spells',
+    ],
+  },
+  {
+    key: 'bulking',
+    step: '04',
+    label: 'Tuber Bulking',
+    daysWindow: 'Days 61–90',
+    riskLabel: 'Peak Yield Alert',
+    riskColor: 'text-rose-700 dark:text-rose-300',
+    headline: 'Leaves pump starch rapidly into growing potatoes',
+    description:
+      'Healthy green leaf area drives final potato size and tonnage. Spores washed from infected leaves into wet soil can also rot tubers.',
+    actions: [
+      'Maintain firm soil hilling over shallow tubers to block spores',
+      'Scout low-lying or shaded field corners every 48 hours',
+      'Review 7-day rain peaks before scheduling field operations',
+    ],
+  },
+  {
+    key: 'maturity',
+    step: '05',
+    label: 'Maturity',
+    daysWindow: 'Days 91–115+',
+    riskLabel: 'Harvest Prep',
+    riskColor: 'text-amber-700 dark:text-amber-300',
+    headline: 'Vines yellow naturally as potato skins set for digging',
+    description:
+      'Before harvest, ensure blighted foliage is completely dry so surface spores do not contaminate freshly dug tubers in storage crates.',
+    actions: [
+      'Verify vines are dry before mechanical or hand digging',
+      'Inspect sample tubers for dark sunken skin patches',
+      'Store clean, dry potatoes in well-ventilated crates',
+    ],
+  },
+];
+
+export function LandingView({ theme, onToggleTheme, onOpenAuth }: LandingViewProps) {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
+  const [selectedDisease, setSelectedDisease] = useState<DiseaseKey>('late');
+  const [selectedStage, setSelectedStage] = useState<StageKey>('initiation');
+
+  const activeDisease = DISEASE_COMPARISON[selectedDisease];
+  const ActiveDiseaseIcon = activeDisease.StatusIcon;
+  const activeStage =
+    GROWTH_STAGE_TIMELINE.find((s) => s.key === selectedStage) ?? GROWTH_STAGE_TIMELINE[2];
 
   return (
-    <div className="min-h-screen bg-[#E9F6D4] text-slate-800 sm:p-4 lg:p-7">
-      {/* Main White Stage Container inspired by reference theme */}
-      <div className="max-w-[1340px] mx-auto bg-white sm:rounded-2xl shadow-sm border border-[#D8EAC0] overflow-hidden">
-        {/* Top Bar Contract: Brand — Nav Links — Primary CTA */}
-        <header className="relative z-30 flex items-center justify-between gap-4 px-5 sm:px-10 py-4 bg-white border-b border-slate-100">
-          <a
-            href="#home"
-            className="flex items-center gap-2.5 text-[#0D5224] whitespace-nowrap shrink-0"
-          >
-            <span className="w-8 h-8 rounded-lg bg-[#0D5224] text-white flex items-center justify-center shrink-0">
-              <Leaf className="w-4 h-4" aria-hidden="true" />
-            </span>
-            <span className="text-lg font-bold tracking-tight">PotatoGuard AI</span>
-          </a>
+    <div className="min-h-screen pg-forest-bg text-slate-900 dark:text-[#F1F8F2] transition-colors duration-200">
+      {/* Hero Stage: Bright White Daylight Veil in Light Mode, Deep Forest Emerald in Dark Mode */}
+      <div className="relative overflow-hidden bg-white dark:bg-[#061A14] border-b border-slate-200 dark:border-white/10">
+        <img
+          src={HERO_IMG}
+          alt="Sunlit green potato farm rows with a wooden crate of freshly harvested golden potatoes"
+          referrerPolicy="no-referrer"
+          className="absolute inset-0 w-full h-full object-cover object-center scale-[1.02]"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-b from-white/92 via-white/75 to-white dark:from-[#04140F]/82 dark:via-[#072219]/65 dark:to-[#061A14]/88"
+        />
+        <div
+          aria-hidden="true"
+          className="absolute inset-0 bg-gradient-to-r from-white/96 via-white/82 to-white/40 dark:from-[#04140F]/84 dark:via-[#072219]/48 dark:to-[#04140F]/72"
+        />
 
-          <nav
-            className="hidden md:flex items-center gap-7 text-sm font-medium text-slate-600"
-            aria-label="Primary navigation"
-          >
+        <div className="relative z-10 max-w-[1280px] mx-auto px-4 sm:px-8 pt-5 pb-14 sm:pb-20">
+          {/* Floating Glass Top Bar */}
+          <header className="flex items-center justify-between gap-4 sm:gap-6 px-4 sm:px-7 py-3.5 rounded-2xl bg-white/92 dark:bg-[#072219]/70 backdrop-blur-xl border border-slate-200/90 dark:border-white/18 shadow-sm dark:shadow-lg">
             <a
               href="#home"
-              className="hover:text-[#0D5224] transition-colors whitespace-nowrap shrink-0"
+              className="flex items-center gap-2.5 text-slate-900 dark:text-white whitespace-nowrap shrink-0"
             >
-              Home
+              <span className="w-8 h-8 rounded-full bg-[#F2F9E9] dark:bg-white/10 border border-[#CBE6AB] dark:border-white/20 text-[#0D5224] dark:text-[#A7D86C] flex items-center justify-center shrink-0">
+                <Leaf className="w-4 h-4" aria-hidden="true" />
+              </span>
+              <span className="text-base sm:text-lg font-bold tracking-tight">PotatoGuard AI</span>
             </a>
-            <a
-              href="#features"
-              className="hover:text-[#0D5224] transition-colors whitespace-nowrap shrink-0"
-            >
-              Features
-            </a>
-            <a
-              href="#workflow"
-              className="hover:text-[#0D5224] transition-colors whitespace-nowrap shrink-0"
-            >
-              How It Works
-            </a>
-            <a
-              href="#rules"
-              className="hover:text-[#0D5224] transition-colors whitespace-nowrap shrink-0"
-            >
-              Science
-            </a>
-            <a
-              href="#about"
-              className="hover:text-[#0D5224] transition-colors whitespace-nowrap shrink-0"
-            >
-              About
-            </a>
-          </nav>
 
-          <div className="flex items-center gap-3 shrink-0">
-            <button
-              type="button"
-              onClick={() => onOpenAuth('login')}
-              className="hidden sm:inline-flex px-3.5 py-2 text-xs font-semibold text-[#0D5224] hover:bg-[#F2F9E9] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+            <nav
+              className="hidden lg:flex items-center gap-6 text-sm font-medium text-slate-700 dark:text-[#D6EBDC]"
+              aria-label="Primary navigation"
             >
-              Log In
-            </button>
-            <button
-              type="button"
-              onClick={() => onOpenAuth('register')}
-              className="px-4 py-2 text-xs font-semibold text-white bg-[#0D5224] hover:bg-[#146B31] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
-            >
-              Get Started
-            </button>
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((v) => !v)}
-              aria-label="Toggle navigation menu"
-              className="md:hidden p-2 text-slate-700 border border-slate-200 rounded-md"
-            >
-              {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
-            </button>
-          </div>
-        </header>
-
-        {/* Mobile Dropdown Navigation */}
-        {mobileMenuOpen && (
-          <div className="md:hidden bg-[#F7FBF1] border-b border-[#DCECC6] px-5 py-4 space-y-2 text-sm font-medium text-slate-700">
-            <a
-              href="#home"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-1.5 hover:text-[#0D5224]"
-            >
-              Home
-            </a>
-            <a
-              href="#features"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-1.5 hover:text-[#0D5224]"
-            >
-              Features
-            </a>
-            <a
-              href="#workflow"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-1.5 hover:text-[#0D5224]"
-            >
-              How It Works
-            </a>
-            <a
-              href="#rules"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-1.5 hover:text-[#0D5224]"
-            >
-              Science
-            </a>
-            <a
-              href="#about"
-              onClick={() => setMobileMenuOpen(false)}
-              className="block py-1.5 hover:text-[#0D5224]"
-            >
-              About
-            </a>
-            <button
-              type="button"
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onOpenAuth('login');
-              }}
-              className="block w-full text-left py-1.5 font-semibold text-[#0D5224]"
-            >
-              Log In to Farm Account
-            </button>
-          </div>
-        )}
-
-        {/* Hero Section matching reference split + organic sage wave & botanical leaves */}
-        <section
-          id="home"
-          className="relative grid grid-cols-1 lg:grid-cols-12 items-stretch bg-white overflow-hidden"
-        >
-          {/* Left Hero Photography with Bold On-Image Typography & Organic Botanical Divider */}
-          <div className="relative lg:col-span-7 min-h-[380px] sm:min-h-[450px] lg:min-h-[580px] bg-[#E9F6D4] overflow-hidden">
-            <img
-              src={HERO_IMG}
-              alt="Farmers carrying freshly harvested potatoes through sunlit green potato rows"
-              referrerPolicy="no-referrer"
-              className="w-full h-full object-cover object-[center_48%]"
-            />
-
-            {/* Measured Top-Left Contrast Scrim + Bold Overlay Typography in Open Sky */}
-            <div className="absolute inset-x-0 top-0 pt-6 px-6 pb-16 sm:pt-8 sm:px-9 lg:pr-44 bg-gradient-to-b from-[#062912]/80 via-[#062912]/45 to-transparent pointer-events-none">
-              <p className="text-xs font-semibold text-[#BEE395] tracking-wide">
-                PotatoGuard AI · Smart Field Protection
-              </p>
-              <p className="mt-1.5 font-display text-2xl sm:text-3xl xl:text-[2.4rem] font-bold text-white leading-[1.08] tracking-tight text-balance max-w-lg drop-shadow-sm">
-                Healthy Fields. Zero Blight Surprises.
-              </p>
-              <p className="mt-2 text-xs sm:text-sm font-medium text-[#E9F6D4] max-w-md leading-snug drop-shadow-sm">
-                Real-time microclimate alerts &amp; instant AI leaf scans for every harvest.
-              </p>
-            </div>
-
-            {/* Desktop Right-Edge Organic Sage Wave & Botanical Leaves */}
-            <svg
-              viewBox="0 0 180 600"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-              className="hidden lg:block absolute top-0 right-0 h-full w-36 xl:w-44 pointer-events-none"
-            >
-              {/* Soft sage outer curve */}
-              <path
-                d="M118,0 C68,95 142,185 88,295 C42,390 128,495 82,600 L180,600 L180,0 Z"
-                fill="#BEE395"
-              />
-              {/* Crisp white inner wave */}
-              <path
-                d="M142,0 C95,95 162,190 112,298 C68,392 148,498 108,600 L180,600 L180,0 Z"
-                fill="#FFFFFF"
-              />
-              {/* Top botanical leaf accents */}
-              <path
-                d="M74,0 C44,38 42,76 76,104 C98,74 102,32 74,0 Z"
-                fill="#7CC544"
-                opacity="0.92"
-              />
-              <path
-                d="M116,0 C96,30 100,66 130,86 C144,54 140,20 116,0 Z"
-                fill="#0D5224"
-              />
-              {/* Bottom botanical leaf accents */}
-              <path
-                d="M78,600 C36,535 46,455 104,412 C134,475 128,552 78,600 Z"
-                fill="#9AD962"
-              />
-              <path
-                d="M52,600 C30,552 38,505 70,478 C84,522 78,568 52,600 Z"
-                fill="#0D5224"
-              />
-            </svg>
-
-            {/* Mobile Bottom-Edge Organic Sage Wave */}
-            <svg
-              viewBox="0 0 600 72"
-              preserveAspectRatio="none"
-              aria-hidden="true"
-              className="lg:hidden absolute bottom-0 left-0 w-full h-12 pointer-events-none"
-            >
-              <path
-                d="M0,28 C140,66 280,2 440,36 C520,52 565,36 600,22 L600,72 L0,72 Z"
-                fill="#BEE395"
-              />
-              <path
-                d="M0,44 C150,74 295,18 455,48 C530,62 572,48 600,38 L600,72 L0,72 Z"
-                fill="#FFFFFF"
-              />
-            </svg>
-          </div>
-
-          {/* Right Hero Copy & Primary CTA */}
-          <div className="lg:col-span-5 flex flex-col justify-center px-6 py-10 sm:px-10 lg:pl-6 lg:pr-12 xl:pr-16 bg-white">
-            <div className="text-xs font-semibold text-[#146B31] tracking-wide mb-3">
-              Potato Crop Intelligence · Weather Risk &amp; Leaf Vision
-            </div>
-
-            <h1 className="text-[2.2rem] sm:text-[2.7rem] xl:text-[3.2rem] font-bold text-[#0D5224] leading-[1.08] tracking-tight text-balance">
-              Guard every potato harvest before blight takes hold
-            </h1>
-
-            <p className="mt-5 text-sm sm:text-base text-slate-600 leading-relaxed">
-              Late Blight can turn thriving green foliage dark overnight after cool, misty weather. PotatoGuard AI watches live temperature, dew, and humidity over your exact farm boundary so you gain critical days to protect your crop.
-            </p>
-
-            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-              Snap a photo of any suspect leaf for instant Early &amp; Late Blight screening, paired with growth-stage advice and a complete alert log across all your fields.
-            </p>
-
-            <div className="mt-7 flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => onOpenAuth('register')}
-                className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-[#0D5224] hover:bg-[#146B31] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+              <a
+                href="#gallery"
+                className="hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
               >
-                <span>Create Free Account</span>
-                <ArrowRight className="w-4 h-4" aria-hidden="true" />
-              </button>
+                Potato Fields
+              </a>
+              <a
+                href="#spot-disease"
+                className="hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
+              >
+                Spot Disease
+              </a>
+              <a
+                href="#growth-stages"
+                className="hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
+              >
+                Crop Stages
+              </a>
+              <a
+                href="#features"
+                className="hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
+              >
+                Features
+              </a>
+              <a
+                href="#rules"
+                className="hover:text-[#0D5224] dark:hover:text-[#A7D86C] transition-colors whitespace-nowrap shrink-0"
+              >
+                Science
+              </a>
+            </nav>
 
+            <div className="flex items-center gap-2 sm:gap-2.5 shrink-0">
               <button
                 type="button"
                 onClick={() => onOpenAuth('login')}
-                className="px-5 py-3 text-sm font-semibold text-[#0D5224] bg-[#F2F9E9] hover:bg-[#E4F3D0] border border-[#CBE6AB] rounded-md transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                className="hidden sm:inline-flex px-3.5 py-2 text-xs font-semibold text-slate-700 dark:text-[#E5F4E8] hover:text-slate-900 dark:hover:text-white hover:bg-slate-100 dark:hover:bg-white/10 rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer"
               >
-                Explore Demo Field
+                Log In
+              </button>
+              <button
+                type="button"
+                onClick={() => onOpenAuth('register')}
+                className="px-3.5 sm:px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] hover:from-[#7A9E46] hover:to-[#96BC59] rounded-lg shadow-sm transition-all whitespace-nowrap shrink-0 cursor-pointer"
+              >
+                Get Started
+              </button>
+              <ThemeToggleButton theme={theme} onToggle={onToggleTheme} overHero />
+              <button
+                type="button"
+                onClick={() => setMobileMenuOpen((v) => !v)}
+                aria-label="Toggle navigation menu"
+                className="lg:hidden p-2 text-slate-800 dark:text-white bg-slate-100 dark:bg-white/10 border border-slate-200 dark:border-white/20 rounded-lg cursor-pointer"
+              >
+                {mobileMenuOpen ? <X className="w-4 h-4" /> : <Menu className="w-4 h-4" />}
               </button>
             </div>
+          </header>
 
-            {/* Clean unboxed footer icons row inspired by reference */}
-            <div className="mt-9 pt-5 border-t border-slate-100 flex flex-wrap items-center gap-x-6 gap-y-2 text-xs text-slate-600">
-              <span className="inline-flex items-center gap-1.5">
-                <CloudSun className="w-4 h-4 text-[#0D5224]" aria-hidden="true" />
-                <span>Live 7-Day Field Forecasts</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#0D5224]" aria-hidden="true" />
-                <span>Audited Blight Criteria</span>
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <ScanSearch className="w-4 h-4 text-[#0D5224]" aria-hidden="true" />
-                <span>Instant Leaf Diagnosis</span>
-              </span>
+          {/* Mobile Dropdown Navigation */}
+          {mobileMenuOpen && (
+            <div className="lg:hidden mt-3 rounded-xl px-5 py-4 space-y-2 text-sm font-medium text-slate-800 dark:text-[#E5F4E8] bg-white/95 dark:bg-[#072219]/92 backdrop-blur-xl border border-slate-200 dark:border-white/18 shadow-lg">
+              <a
+                href="#gallery"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-1.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
+              >
+                Potato Fields
+              </a>
+              <a
+                href="#spot-disease"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-1.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
+              >
+                Spot Disease
+              </a>
+              <a
+                href="#growth-stages"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-1.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
+              >
+                Crop Stages
+              </a>
+              <a
+                href="#features"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-1.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
+              >
+                Features
+              </a>
+              <a
+                href="#rules"
+                onClick={() => setMobileMenuOpen(false)}
+                className="block py-1.5 hover:text-[#0D5224] dark:hover:text-[#A7D86C]"
+              >
+                Science
+              </a>
+              <button
+                type="button"
+                onClick={() => {
+                  setMobileMenuOpen(false);
+                  onOpenAuth('login');
+                }}
+                className="block w-full text-left py-1.5 font-semibold text-[#0D5224] dark:text-[#A7D86C]"
+              >
+                Log In to Farm Account
+              </button>
             </div>
-          </div>
-        </section>
+          )}
 
-        {/* Full-Width 4-Column Capability Strip below Hero Split */}
-        <section className="grid grid-cols-2 lg:grid-cols-4 border-t border-[#E4F0D5] bg-[#FAFDF7] divide-y lg:divide-y-0 lg:divide-x divide-[#E4F0D5]">
-          <div className="px-6 py-5 sm:px-8">
-            <div className="text-lg sm:text-xl font-bold text-[#0D5224] tabular-nums">
-              3 Models
-            </div>
-            <div className="mt-0.5 text-xs sm:text-sm font-medium text-slate-700">
-              Hutton, Thurston &amp; JHULSACAST rules
-            </div>
-          </div>
-          <div className="px-6 py-5 sm:px-8">
-            <div className="text-lg sm:text-xl font-bold text-[#0D5224] tabular-nums">
-              168 Hours
-            </div>
-            <div className="mt-0.5 text-xs sm:text-sm font-medium text-slate-700">
-              Hourly temperature, rain &amp; 90% RH horizon
-            </div>
-          </div>
-          <div className="px-6 py-5 sm:px-8">
-            <div className="text-lg sm:text-xl font-bold text-[#0D5224] tabular-nums">
-              3 Classes
-            </div>
-            <div className="mt-0.5 text-xs sm:text-sm font-medium text-slate-700">
-              Early Blight, Late Blight &amp; Healthy leaf check
-            </div>
-          </div>
-          <div className="px-6 py-5 sm:px-8">
-            <div className="text-lg sm:text-xl font-bold text-[#0D5224] tabular-nums">
-              Satellite Map
-            </div>
-            <div className="mt-0.5 text-xs sm:text-sm font-medium text-slate-700">
-              Pin exact farm boundaries anywhere
-            </div>
-          </div>
-        </section>
+          {/* Hero Content Split */}
+          <section
+            id="home"
+            className="mt-10 sm:mt-14 lg:mt-16 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-center"
+          >
+            <div className="lg:col-span-8 max-w-2xl">
+              <div className="text-xs font-semibold text-[#0D5224] dark:text-[#A7D86C] tracking-wider uppercase mb-3">
+                PotatoGuard AI · Smart Potato Farm Protection
+              </div>
 
-        {/* Feature Storytelling Section with Engaging Agricultural Photography */}
-        <section id="features" className="px-6 sm:px-10 lg:px-14 py-14 sm:py-16 bg-[#F8FCF3] border-t border-[#E4F0D5]">
-          <div className="max-w-2xl mb-10">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0D5224] tracking-tight text-balance">
-              01. From morning dew to harvest crate—every signal in one workspace
+              <h1 className="font-display text-4xl sm:text-5xl lg:text-[3.65rem] font-bold leading-[1.04] tracking-tight text-slate-900 dark:text-white text-balance">
+                Guard Every Potato Harvest{' '}
+                <span className="text-[#156B34] dark:text-[#A7D86C]">Before Blight Strikes</span>
+              </h1>
+
+              <div className="my-5 flex items-center gap-3 max-w-xs" aria-hidden="true">
+                <span className="h-px flex-1 bg-slate-300 dark:bg-white/25" />
+                <Leaf className="w-4 h-4 text-[#0D5224] dark:text-[#A7D86C]" />
+                <span className="h-px flex-1 bg-slate-300 dark:bg-white/25" />
+              </div>
+
+              <p className="text-sm sm:text-base text-slate-700 dark:text-[#E2F2E6] leading-relaxed max-w-xl font-medium dark:font-normal">
+                Built specifically for potato growers. PotatoGuard AI watches live temperature, dew, and humidity over your potato plots and pairs 7-day Late Blight alerts with instant leaf photo screening.
+              </p>
+
+              <div className="mt-7 flex flex-wrap items-center gap-3.5">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('register')}
+                  className="inline-flex items-center gap-2 px-6 py-3 text-sm font-semibold text-white bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] hover:from-[#7A9E46] hover:to-[#96BC59] rounded-xl shadow-md transition-all whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  <span>Create Free Account</span>
+                  <ArrowRight className="w-4 h-4" aria-hidden="true" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('login')}
+                  className="px-5 py-3 text-sm font-semibold text-[#0D5224] dark:text-white bg-white/95 hover:bg-emerald-50 dark:bg-white/[0.12] dark:hover:bg-white/[0.2] border border-slate-300 dark:border-white/25 backdrop-blur-md rounded-xl shadow-xs transition-colors whitespace-nowrap shrink-0 cursor-pointer"
+                >
+                  Explore Demo Field
+                </button>
+              </div>
+            </div>
+
+            {/* Right Vertical Frosted Glass Highlight Stack */}
+            <div className="lg:col-span-4 flex lg:justify-end">
+              <div className="w-full sm:w-auto lg:w-64 rounded-2xl p-4 sm:p-5 grid grid-cols-3 lg:grid-cols-1 gap-4 lg:gap-0 lg:divide-y divide-slate-200 dark:divide-white/15 bg-white/92 dark:bg-[#08241B]/72 backdrop-blur-xl border border-slate-200/90 dark:border-white/18 shadow-lg dark:shadow-xl">
+                <div className="flex flex-col lg:flex-row items-center gap-2.5 lg:gap-3.5 lg:pb-4 text-center lg:text-left">
+                  <span className="w-11 h-11 rounded-full bg-[#F2F9E9] dark:bg-white/[0.08] border border-[#CFE6B0] dark:border-white/20 flex items-center justify-center text-[#0D5224] dark:text-[#A7D86C] shrink-0">
+                    <CloudSun className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <div className="text-xs font-bold tracking-wide text-slate-900 dark:text-white uppercase">
+                      Live Weather
+                    </div>
+                    <div className="text-xs text-slate-600 dark:text-[#C2DEC9]">
+                      168h field forecast
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col lg:flex-row items-center gap-2.5 lg:gap-3.5 lg:py-4 text-center lg:text-left">
+                  <span className="w-11 h-11 rounded-full bg-[#F2F9E9] dark:bg-white/[0.08] border border-[#CFE6B0] dark:border-white/20 flex items-center justify-center text-[#0D5224] dark:text-[#A7D86C] shrink-0">
+                    <ShieldCheck className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <div className="text-xs font-bold tracking-wide text-slate-900 dark:text-white uppercase">
+                      3 Blight Rules
+                    </div>
+                    <div className="text-xs text-slate-600 dark:text-[#C2DEC9]">
+                      Hutton · JHULSACAST
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex flex-col lg:flex-row items-center gap-2.5 lg:gap-3.5 lg:pt-4 text-center lg:text-left">
+                  <span className="w-11 h-11 rounded-full bg-[#F2F9E9] dark:bg-white/[0.08] border border-[#CFE6B0] dark:border-white/20 flex items-center justify-center text-[#0D5224] dark:text-[#A7D86C] shrink-0">
+                    <ScanSearch className="w-5 h-5" aria-hidden="true" />
+                  </span>
+                  <div>
+                    <div className="text-xs font-bold tracking-wide text-slate-900 dark:text-white uppercase">
+                      Leaf Vision AI
+                    </div>
+                    <div className="text-xs text-slate-600 dark:text-[#C2DEC9]">
+                      Instant photo check
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      {/* Main Content Sections */}
+      <div className="max-w-[1280px] mx-auto px-4 sm:px-8 py-12 sm:py-16 space-y-12">
+        {/* Potato Farm & Crop Visual Showcase Strip */}
+        <section id="gallery" className="pg-glass rounded-2xl p-6 sm:p-8 space-y-6">
+          <div className="text-center max-w-2xl mx-auto">
+            <div className="text-xs font-semibold text-[#0D5224] dark:text-[#A7D86C] uppercase tracking-wider">
+              Dedicated to Potato Farming
+            </div>
+            <h2 className="mt-1 text-xl sm:text-2xl font-bold tracking-tight text-slate-900 dark:text-white">
+              Inside Every Stage of Your Potato Crop
             </h2>
-            <p className="mt-3 text-sm sm:text-base text-slate-600 leading-relaxed">
-              Healthy potato yields depend on catching weather risk early and confirming leaf symptoms fast. PotatoGuard AI brings field meteorology, visual disease screening, and multi-plot farm records together cleanly.
+            <div className="mt-2.5 flex items-center justify-center gap-3 max-w-[180px] mx-auto" aria-hidden="true">
+              <span className="h-px flex-1 bg-slate-200 dark:bg-white/20" />
+              <Leaf className="w-3.5 h-3.5 text-[#0D5224] dark:text-[#A7D86C]" />
+              <span className="h-px flex-1 bg-slate-200 dark:bg-white/20" />
+            </div>
+            <p className="mt-2 text-sm text-slate-600 dark:text-[#C2DEC9]">
+              From flowering rows and morning dew on potato leaves to freshly dug golden tubers and harvest baskets.
             </p>
           </div>
 
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
+            {POTATO_GALLERY.map((item) => (
+              <figure key={item.title} className="group space-y-2.5">
+                <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-gradient-to-br from-emerald-50 to-lime-50 dark:from-[#09241B] dark:to-[#0E3428] border border-slate-200 dark:border-white/15">
+                  <img
+                    src={item.src}
+                    alt={item.alt}
+                    referrerPolicy="no-referrer"
+                    className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+                  />
+                </div>
+                <figcaption className="px-0.5">
+                  <div className="text-sm font-bold text-slate-900 dark:text-white">
+                    {item.title}
+                  </div>
+                  <div className="text-xs text-slate-600 dark:text-[#B6D5C4] mt-0.5 leading-relaxed">
+                    {item.caption}
+                  </div>
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+
+          <div className="pt-5 border-t border-slate-200 dark:border-white/12 grid grid-cols-2 lg:grid-cols-4 divide-y lg:divide-y-0 lg:divide-x divide-slate-200 dark:divide-white/12">
+            <div className="px-4 py-3 sm:px-6 text-center">
+              <div className="text-lg sm:text-xl font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+                3 Models
+              </div>
+              <div className="mt-1 text-xs sm:text-sm font-medium text-slate-600 dark:text-[#D6EBDC]">
+                Hutton, Thurston &amp; JHULSACAST rules
+              </div>
+            </div>
+            <div className="px-4 py-3 sm:px-6 text-center">
+              <div className="text-lg sm:text-xl font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+                168 Hours
+              </div>
+              <div className="mt-1 text-xs sm:text-sm font-medium text-slate-600 dark:text-[#D6EBDC]">
+                Hourly temperature, rain &amp; 90% RH horizon
+              </div>
+            </div>
+            <div className="px-4 py-3 sm:px-6 text-center">
+              <div className="text-lg sm:text-xl font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+                3 Classes
+              </div>
+              <div className="mt-1 text-xs sm:text-sm font-medium text-slate-600 dark:text-[#D6EBDC]">
+                Early Blight, Late Blight &amp; Healthy leaf check
+              </div>
+            </div>
+            <div className="px-4 py-3 sm:px-6 text-center">
+              <div className="text-lg sm:text-xl font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+                Satellite Map
+              </div>
+              <div className="mt-1 text-xs sm:text-sm font-medium text-slate-600 dark:text-[#D6EBDC]">
+                Pin exact potato farm boundaries anywhere
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Interactive Feature #2: "Spot the Disease" Leaf Comparison */}
+        <section id="spot-disease" className="pg-glass rounded-2xl p-6 sm:p-10 space-y-7">
+          <div className="flex flex-col lg:flex-row lg:items-end justify-between gap-5">
+            <div className="max-w-2xl">
+              <div className="text-xs font-semibold text-[#0D5224] dark:text-[#A7D86C] uppercase tracking-wider">
+                Interactive Leaf Field Guide
+              </div>
+              <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight text-balance">
+                Spot the Disease Before It Spreads
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-[#B6D5C4] leading-relaxed">
+                Compare Healthy potato leaves against Early Blight and Late Blight—then upload your own field photo inside Leaf Vision AI for instant screening.
+              </p>
+            </div>
+
+            {/* Interactive Segmented Disease Tabs */}
+            <div
+              role="tablist"
+              aria-label="Select potato leaf condition to inspect"
+              className="inline-flex flex-wrap items-center p-1 bg-emerald-950/[0.06] dark:bg-[#061A14]/75 border border-slate-200 dark:border-white/15 rounded-xl self-start shrink-0"
+            >
+              {(['healthy', 'early', 'late'] as const).map((key) => {
+                const item = DISEASE_COMPARISON[key];
+                const isActive = selectedDisease === key;
+                return (
+                  <button
+                    key={key}
+                    type="button"
+                    role="tab"
+                    aria-selected={isActive}
+                    onClick={() => setSelectedDisease(key)}
+                    className={`px-3.5 py-2 text-xs font-semibold rounded-lg transition-colors whitespace-nowrap shrink-0 cursor-pointer ${
+                      isActive
+                        ? 'bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] text-white shadow-sm'
+                        : 'text-slate-700 dark:text-[#D6EBDC] hover:bg-white/70 dark:hover:bg-white/[0.08]'
+                    }`}
+                  >
+                    {item.label}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+            {/* Left: Featured Leaf Photo + Quick 3-Up Visual Switcher */}
+            <div className="lg:col-span-6 flex flex-col justify-between gap-4">
+              <div className="relative aspect-[4/3] rounded-2xl overflow-hidden bg-gradient-to-br from-emerald-50 to-lime-50 dark:from-[#09241B] dark:to-[#0E3428] border border-slate-200 dark:border-white/15">
+                <img
+                  src={activeDisease.image}
+                  alt={activeDisease.alt}
+                  referrerPolicy="no-referrer"
+                  className="w-full h-full object-cover"
+                />
+              </div>
+
+              <div className="grid grid-cols-3 gap-3">
+                {(['healthy', 'early', 'late'] as const).map((key) => {
+                  const thumb = DISEASE_COMPARISON[key];
+                  const active = selectedDisease === key;
+                  return (
+                    <button
+                      key={key}
+                      type="button"
+                      onClick={() => setSelectedDisease(key)}
+                      className={`text-left rounded-xl overflow-hidden border transition-all cursor-pointer ${
+                        active
+                          ? 'border-2 border-[#0D5224] dark:border-[#A7D86C] bg-[#F2F9E9] dark:bg-[#6E8F3E]/20'
+                          : 'border-slate-200 dark:border-white/15 bg-white dark:bg-white/[0.04] opacity-80 hover:opacity-100'
+                      }`}
+                    >
+                      <div className="aspect-[4/3] bg-slate-100 dark:bg-[#09241B] overflow-hidden">
+                        <img
+                          src={thumb.image}
+                          alt={thumb.label}
+                          referrerPolicy="no-referrer"
+                          className="w-full h-full object-cover"
+                        />
+                      </div>
+                      <div className="px-2.5 py-1.5 text-xs font-semibold text-slate-900 dark:text-white truncate">
+                        {thumb.shortTitle}
+                      </div>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+
+            {/* Right: Diagnostic Breakdown Card */}
+            <div className="lg:col-span-6 pg-glass-soft rounded-2xl p-6 sm:p-7 flex flex-col justify-between gap-6">
+              <div className="space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <span
+                    className={`inline-flex items-center gap-1.5 px-3 py-1 text-xs font-semibold border rounded-md whitespace-nowrap ${activeDisease.badgeClasses}`}
+                  >
+                    <ActiveDiseaseIcon className="w-3.5 h-3.5" aria-hidden="true" />
+                    <span>{activeDisease.statusLabel}</span>
+                  </span>
+                  <span className="text-xs font-mono text-slate-500 dark:text-[#9BBDA9]">
+                    {activeDisease.plantVillageClass}
+                  </span>
+                </div>
+
+                <div>
+                  <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                    {activeDisease.label}
+                  </h3>
+                  <div className="mt-1 text-xs font-medium text-[#0D5224] dark:text-[#A7D86C]">
+                    {activeDisease.pathogen}
+                  </div>
+                </div>
+
+                <p className="text-sm text-slate-700 dark:text-[#D6EBDC] leading-relaxed">
+                  {activeDisease.summary}
+                </p>
+
+                <div>
+                  <div className="text-xs font-semibold text-slate-500 dark:text-[#9BBDA9] uppercase tracking-wider mb-2">
+                    Key Signs to Check on the Leaf
+                  </div>
+                  <ul className="space-y-2 text-sm text-slate-700 dark:text-[#D6EBDC]">
+                    {activeDisease.signs.map((sign) => (
+                      <li key={sign} className="flex items-start gap-2.5">
+                        <span
+                          aria-hidden="true"
+                          className="text-[#0D5224] dark:text-[#A7D86C] font-bold leading-5 shrink-0"
+                        >
+                          •
+                        </span>
+                        <span>{sign}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-white/85 dark:bg-white/[0.05] border border-slate-200 dark:border-white/12 space-y-1">
+                  <div className="text-xs font-bold text-[#0D5224] dark:text-[#A7D86C]">
+                    Weather &amp; Action Tip
+                  </div>
+                  <p className="text-xs text-slate-600 dark:text-[#C2DEC9] leading-relaxed">
+                    {activeDisease.weatherTrigger} {activeDisease.actionTip}
+                  </p>
+                </div>
+              </div>
+
+              <div className="flex flex-wrap items-center gap-3 pt-2 border-t border-slate-200 dark:border-white/12">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('login')}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] hover:from-[#7A9E46] hover:to-[#96BC59] rounded-xl shadow-sm transition-all whitespace-nowrap cursor-pointer"
+                >
+                  <ScanSearch className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Scan Your Own Leaf Photo</span>
+                </button>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* Interactive Feature #3: Clickable Potato Growth Stage Timeline */}
+        <section id="growth-stages" className="pg-glass-soft rounded-2xl p-6 sm:p-10 space-y-7">
+          <div className="max-w-2xl">
+            <div className="text-xs font-semibold text-[#0D5224] dark:text-[#A7D86C] uppercase tracking-wider">
+              Season-Long Protection
+            </div>
+            <h2 className="mt-1 text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight text-balance">
+              Clickable Potato Growth Stage Timeline
+            </h2>
+            <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-[#B6D5C4] leading-relaxed">
+              Click any crop stage below to see how blight danger shifts from emergence to harvest—and what field care matters most that week.
+            </p>
+          </div>
+
+          {/* 5-Stage Interactive Step Selector */}
+          <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3">
+            {GROWTH_STAGE_TIMELINE.map((stage) => {
+              const active = selectedStage === stage.key;
+              return (
+                <button
+                  key={stage.key}
+                  type="button"
+                  onClick={() => setSelectedStage(stage.key)}
+                  className={`text-left p-4 rounded-xl border transition-all cursor-pointer ${
+                    active
+                      ? 'bg-gradient-to-br from-[#6E8F3E] to-[#87AB4E] text-white border-transparent shadow-md'
+                      : 'bg-white/85 dark:bg-white/[0.05] text-slate-900 dark:text-white border-slate-200 dark:border-white/14 hover:bg-white dark:hover:bg-white/[0.09]'
+                  }`}
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span
+                      className={`font-mono text-xs font-bold tabular-nums ${
+                        active ? 'text-[#E5F7CE]' : 'text-[#0D5224] dark:text-[#A7D86C]'
+                      }`}
+                    >
+                      {stage.step}
+                    </span>
+                    <span
+                      className={`text-xs font-mono tabular-nums ${
+                        active ? 'text-white/90' : 'text-slate-500 dark:text-[#9BBDA9]'
+                      }`}
+                    >
+                      {stage.daysWindow}
+                    </span>
+                  </div>
+                  <div className="mt-2 text-sm font-bold truncate">{stage.label}</div>
+                </button>
+              );
+            })}
+          </div>
+
+          {/* Selected Stage Detail Card */}
+          <div className="pg-glass rounded-2xl p-6 sm:p-8 grid grid-cols-1 lg:grid-cols-12 gap-7 items-center">
+            <div className="lg:col-span-7 space-y-3">
+              <div className="flex flex-wrap items-center gap-3 text-xs">
+                <span className="font-mono font-semibold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+                  Stage {activeStage.step} · {activeStage.daysWindow}
+                </span>
+                <span aria-hidden="true" className="text-slate-400 dark:text-white/30">
+                  |
+                </span>
+                <span className={`font-bold ${activeStage.riskColor}`}>
+                  Blight Sensitivity: {activeStage.riskLabel}
+                </span>
+              </div>
+
+              <h3 className="text-xl sm:text-2xl font-bold text-slate-900 dark:text-white">
+                {activeStage.label}: {activeStage.headline}
+              </h3>
+
+              <p className="text-sm text-slate-600 dark:text-[#D6EBDC] leading-relaxed">
+                {activeStage.description}
+              </p>
+
+              <div className="pt-2">
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('register')}
+                  className="inline-flex items-center gap-2 px-5 py-2.5 text-xs font-semibold text-white bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] hover:from-[#7A9E46] hover:to-[#96BC59] rounded-xl shadow-sm transition-all whitespace-nowrap cursor-pointer"
+                >
+                  <Sprout className="w-3.5 h-3.5" aria-hidden="true" />
+                  <span>Track Your Farm&apos;s Growth Stage</span>
+                </button>
+              </div>
+            </div>
+
+            <div className="lg:col-span-5 space-y-3 border-t lg:border-t-0 lg:border-l border-slate-200 dark:border-white/12 pt-5 lg:pt-0 lg:pl-7">
+              <div className="text-xs font-semibold text-[#0D5224] dark:text-[#A7D86C] uppercase tracking-wider">
+                Priority Care Checklist
+              </div>
+              <ol className="space-y-3 text-sm text-slate-700 dark:text-[#D6EBDC]">
+                {activeStage.actions.map((act, idx) => (
+                  <li key={act} className="flex items-start gap-3">
+                    <span className="w-5 h-5 rounded-full bg-[#0D5224] dark:bg-[#6E8F3E]/35 border border-transparent dark:border-[#A7D86C]/40 text-white dark:text-[#E5F7CE] text-xs font-bold flex items-center justify-center shrink-0 mt-0.5 tabular-nums">
+                      {idx + 1}
+                    </span>
+                    <span className="leading-relaxed">{act}</span>
+                  </li>
+                ))}
+              </ol>
+            </div>
+          </div>
+        </section>
+
+        {/* Feature Storytelling Section */}
+        <section id="features" className="space-y-6">
+          <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
+            <div className="max-w-2xl">
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight text-balance">
+                01. From morning dew to harvest crate
+              </h2>
+              <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-[#B6D5C4] leading-relaxed">
+                Catch silent blight hours early, confirm suspicious leaf spots fast, and track every potato field in one calm workspace.
+              </p>
+            </div>
+          </div>
+
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <article className="bg-white border border-[#DCECC6] rounded-xl overflow-hidden flex flex-col">
-              <div className="aspect-[4/3] bg-[#E9F6D4] overflow-hidden">
+            <article className="pg-glass rounded-2xl overflow-hidden flex flex-col">
+              <div className="relative aspect-[4/3] bg-slate-100 dark:bg-[#09241B] overflow-hidden">
                 <img
                   src={DEW_IMG}
                   alt="Morning dew droplets resting on green potato leaves in sunrise light"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
+                <div className="hidden dark:block absolute inset-0 bg-gradient-to-t from-[#0B2C22] via-transparent to-transparent" />
               </div>
-              <div className="p-6 flex-1 flex flex-col">
-                <div className="text-xs font-medium text-slate-500">01 · Microclimate Watch</div>
-                <h3 className="mt-1.5 text-lg font-bold text-[#0D5224] text-balance">
-                  Catch silent blight hours while dew settles
-                </h3>
-                <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
-                  Cool nights and lingering humidity trigger fungal spores days before brown lesions appear. Track hourly temperature, rainfall, and 90%+ humidity streaks tailored to your exact field pin.
-                </p>
+              <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                <div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className="w-10 h-10 rounded-full bg-[#F2F9E9] dark:bg-white/[0.08] border border-[#CFE6B0] dark:border-white/20 flex items-center justify-center text-[#0D5224] dark:text-[#A7D86C] shrink-0">
+                      <Droplets className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <div className="text-xs font-medium text-slate-500 dark:text-[#9BBDA9]">
+                        01 · Microclimate Watch
+                      </div>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                        Catch Silent Blight Hours
+                      </h3>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-600 dark:text-[#C2DEC9] leading-relaxed">
+                    Cool nights and lingering humidity trigger fungal spores days before spots appear. Track hourly temperature, rainfall, and 90%+ humidity streaks at your exact field pin.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('login')}
+                  className="w-full py-2.5 text-xs font-semibold text-[#0D5224] dark:text-white bg-[#F2F9E9] hover:bg-[#E4F3D0] dark:bg-white/[0.08] dark:hover:bg-white/[0.15] border border-[#CBE6AB] dark:border-white/20 rounded-xl transition-colors cursor-pointer"
+                >
+                  Open Live Weather View
+                </button>
               </div>
             </article>
 
-            <article className="bg-white border border-[#DCECC6] rounded-xl overflow-hidden flex flex-col">
-              <div className="aspect-[4/3] bg-[#E9F6D4] overflow-hidden">
+            <article className="pg-glass rounded-2xl overflow-hidden flex flex-col">
+              <div className="relative aspect-[4/3] bg-slate-100 dark:bg-[#09241B] overflow-hidden">
                 <img
                   src={INSPECT_IMG}
                   alt="Agronomist hands inspecting a fresh green potato leaf in the field"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
+                <div className="hidden dark:block absolute inset-0 bg-gradient-to-t from-[#0B2C22] via-transparent to-transparent" />
               </div>
-              <div className="p-6 flex-1 flex flex-col">
-                <div className="text-xs font-medium text-slate-500">02 · Leaf Vision Screening</div>
-                <h3 className="mt-1.5 text-lg font-bold text-[#0D5224] text-balance">
-                  Snap a suspicious leaf, get clear answers fast
-                </h3>
-                <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
-                  Unsure whether dark rings are Early Blight, Late Blight, or harmless stress? Upload a close-up photo from the field to receive structured PlantVillage class screening, symptom cues, and protective next steps.
-                </p>
+              <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                <div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className="w-10 h-10 rounded-full bg-[#F2F9E9] dark:bg-white/[0.08] border border-[#CFE6B0] dark:border-white/20 flex items-center justify-center text-[#0D5224] dark:text-[#A7D86C] shrink-0">
+                      <ScanSearch className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <div className="text-xs font-medium text-slate-500 dark:text-[#9BBDA9]">
+                        02 · Leaf Vision AI
+                      </div>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                        Instant Leaf Diagnosis
+                      </h3>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-600 dark:text-[#C2DEC9] leading-relaxed">
+                    Unsure whether dark rings are Early Blight, Late Blight, or healthy stress? Upload a close-up photo to get structured PlantVillage screening, symptom cues, and care steps.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('login')}
+                  className="w-full py-2.5 text-xs font-semibold text-[#0D5224] dark:text-white bg-[#F2F9E9] hover:bg-[#E4F3D0] dark:bg-white/[0.08] dark:hover:bg-white/[0.15] border border-[#CBE6AB] dark:border-white/20 rounded-xl transition-colors cursor-pointer"
+                >
+                  Try Leaf Scanner
+                </button>
               </div>
             </article>
 
-            <article className="bg-white border border-[#DCECC6] rounded-xl overflow-hidden flex flex-col">
-              <div className="aspect-[4/3] bg-[#E9F6D4] overflow-hidden">
+            <article className="pg-glass rounded-2xl overflow-hidden flex flex-col">
+              <div className="relative aspect-[4/3] bg-slate-100 dark:bg-[#09241B] overflow-hidden">
                 <img
                   src={HARVEST_IMG}
                   alt="Freshly harvested golden potatoes in a rustic wooden crate beside green plants"
                   referrerPolicy="no-referrer"
                   className="w-full h-full object-cover"
                 />
+                <div className="hidden dark:block absolute inset-0 bg-gradient-to-t from-[#0B2C22] via-transparent to-transparent" />
               </div>
-              <div className="p-6 flex-1 flex flex-col">
-                <div className="text-xs font-medium text-slate-500">03 · Farm &amp; Harvest Records</div>
-                <h3 className="mt-1.5 text-lg font-bold text-[#0D5224] text-balance">
-                  Guide every plot from emergence to harvest
-                </h3>
-                <p className="mt-2.5 text-sm text-slate-600 leading-relaxed">
-                  Save multiple potato plots on interactive street or satellite maps, update growth stages from Emergence to Maturity, and maintain a searchable history of weather risk alerts and leaf checks.
-                </p>
+              <div className="p-6 flex-1 flex flex-col justify-between gap-5">
+                <div>
+                  <div className="flex items-center gap-3 mb-3">
+                    <span className="w-10 h-10 rounded-full bg-[#F2F9E9] dark:bg-white/[0.08] border border-[#CFE6B0] dark:border-white/20 flex items-center justify-center text-[#0D5224] dark:text-[#A7D86C] shrink-0">
+                      <MapPin className="w-4 h-4" aria-hidden="true" />
+                    </span>
+                    <div>
+                      <div className="text-xs font-medium text-slate-500 dark:text-[#9BBDA9]">
+                        03 · Farm &amp; Harvest Log
+                      </div>
+                      <h3 className="text-base font-bold text-slate-900 dark:text-white">
+                        Guide Every Plot Safely
+                      </h3>
+                    </div>
+                  </div>
+                  <p className="text-sm text-slate-600 dark:text-[#C2DEC9] leading-relaxed">
+                    Save multiple potato plots on interactive street or satellite maps, adjust growth stages from Emergence to Maturity, and keep a searchable record of alerts and scans.
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => onOpenAuth('register')}
+                  className="w-full py-2.5 text-xs font-semibold text-[#0D5224] dark:text-white bg-[#F2F9E9] hover:bg-[#E4F3D0] dark:bg-white/[0.08] dark:hover:bg-white/[0.15] border border-[#CBE6AB] dark:border-white/20 rounded-xl transition-colors cursor-pointer"
+                >
+                  Pin Your Farm Free
+                </button>
               </div>
             </article>
           </div>
         </section>
 
-        {/* How It Works — Farmer Daily Workflow */}
-        <section id="workflow" className="px-6 sm:px-10 lg:px-14 py-14 bg-white border-t border-slate-100">
-          <div className="max-w-2xl mb-10">
-            <h2 className="text-2xl sm:text-3xl font-bold text-[#0D5224] tracking-tight text-balance">
+        {/* How It Works — 3 Steps */}
+        <section id="workflow" className="pg-glass-soft rounded-2xl p-6 sm:p-10 space-y-6">
+          <div className="max-w-2xl">
+            <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white tracking-tight text-balance">
               02. Built for busy mornings in the field
             </h2>
-            <p className="mt-2.5 text-sm sm:text-base text-slate-600 leading-relaxed">
-              No steep learning curve or scattered spreadsheets—go from account creation to your first field risk reading in three calm steps.
+            <p className="mt-2 text-sm sm:text-base text-slate-600 dark:text-[#B6D5C4] leading-relaxed">
+              No steep learning curve or scattered spreadsheets—go from sign-up to your first field risk reading in three simple steps.
             </p>
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-8 pt-2 border-t border-slate-100">
-            <div className="pt-6 space-y-2">
-              <div className="font-mono text-sm font-bold text-[#146B31] tabular-nums">01</div>
-              <h3 className="text-base font-bold text-slate-900">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 pt-4 border-t border-slate-200 dark:border-white/12">
+            <div className="space-y-2">
+              <div className="font-mono text-sm font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+                01
+              </div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Pin your exact potato field
               </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Search your town, toggle Satellite View, or tap GPS to drop your marker right over your acreage and record planting date and crop growth stage.
+              <p className="text-sm text-slate-600 dark:text-[#C2DEC9] leading-relaxed">
+                Search your town, switch to Satellite View, or tap GPS to drop your marker right over your acreage and record crop growth stage.
               </p>
             </div>
 
-            <div className="pt-6 space-y-2">
-              <div className="font-mono text-sm font-bold text-[#146B31] tabular-nums">02</div>
-              <h3 className="text-base font-bold text-slate-900">
+            <div className="space-y-2">
+              <div className="font-mono text-sm font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+                02
+              </div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Review live blight pressure
               </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                See today’s Low, Medium, or High risk rating alongside 7-day temperature and humidity charts before deciding on field scouting or preventive sprays.
+              <p className="text-sm text-slate-600 dark:text-[#C2DEC9] leading-relaxed">
+                See today&apos;s Low, Medium, or High risk rating alongside 7-day temperature and humidity charts before deciding on field scouting.
               </p>
             </div>
 
-            <div className="pt-6 space-y-2">
-              <div className="font-mono text-sm font-bold text-[#146B31] tabular-nums">03</div>
-              <h3 className="text-base font-bold text-slate-900">
+            <div className="space-y-2">
+              <div className="font-mono text-sm font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+                03
+              </div>
+              <h3 className="text-base font-bold text-slate-900 dark:text-white">
                 Verify suspect leaves anytime
               </h3>
-              <p className="text-sm text-slate-600 leading-relaxed">
-                Upload a leaf photo right from your phone when weather turns damp to cross-check visual spots against current field conditions.
+              <p className="text-sm text-slate-600 dark:text-[#C2DEC9] leading-relaxed">
+                Upload a leaf photo right from your phone when weather turns damp to cross-check visual spots against field humidity.
               </p>
             </div>
           </div>
         </section>
 
-        {/* Scientific Rules & Account Conversion Banner */}
-        <section id="rules" className="px-6 sm:px-10 lg:px-14 py-14 bg-[#FAFDF7] border-t border-[#E4F0D5]">
+        {/* Scientific Rules Showcase Panel */}
+        <section id="rules" className="pg-glass rounded-2xl p-6 sm:p-10">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
-            <div className="lg:col-span-7 space-y-5">
-              <h2 className="text-2xl sm:text-3xl font-bold text-[#0D5224] tracking-tight text-balance">
-                03. Transparent science you can verify yourself
-              </h2>
-              <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Every risk warning shows the exact hours of humidity, temperature range, and consecutive wet days observed over your farm—so farmers, agronomists, and students can trust every decision.
-              </p>
-
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                <div className="p-4 rounded-xl border border-[#DCECC6] bg-white">
-                  <div className="text-xs font-semibold text-[#0D5224]">Hutton Criteria [1]</div>
-                  <div className="mt-1 text-sm font-bold text-slate-900 tabular-nums">2 Consecutive Days</div>
-                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-                    Min temp &ge; 10 °C and &ge; 6 h/day with relative humidity &ge; 90%.
-                  </p>
-                </div>
-                <div className="p-4 rounded-xl border border-[#DCECC6] bg-white">
-                  <div className="text-xs font-semibold text-[#0D5224]">Thurston Period [2]</div>
-                  <div className="mt-1 text-sm font-bold text-slate-900 tabular-nums">&ge; 10 Hours Favorable</div>
-                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-                    RH &gt; 90% at 15.6–25.0 °C paired with consecutive wet days.
-                  </p>
-                </div>
-                <div className="p-4 rounded-xl border border-[#DCECC6] bg-white">
-                  <div className="text-xs font-semibold text-[#0D5224]">JHULSACAST [3]</div>
-                  <div className="mt-1 text-sm font-bold text-slate-900 tabular-nums">7-Day Moving Sum</div>
-                  <p className="mt-1 text-xs text-slate-600 leading-relaxed">
-                    &ge; 90 h RH &gt; 85% and &ge; 115 h inside 7.2–26.6 °C growth window.
-                  </p>
-                </div>
-              </div>
-            </div>
-
-            <div className="lg:col-span-5 bg-[#0D5224] text-white rounded-2xl p-7 sm:p-9 space-y-5">
-              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#BEE395]">
+            <div className="lg:col-span-5 space-y-4">
+              <div className="inline-flex items-center gap-2 text-xs font-semibold text-[#0D5224] dark:text-[#A7D86C]">
                 <Sprout className="w-4 h-4" aria-hidden="true" />
-                <span>Free for Farmers, Agronomists &amp; Students</span>
+                <span>Transparent Agronomic Criteria</span>
               </div>
-              <h3 className="text-2xl font-bold leading-snug text-balance">
-                Bring calmer mornings to your potato season
-              </h3>
-              <p className="text-sm text-emerald-100/90 leading-relaxed">
-                Register your own farm boundary in under a minute, or sign straight into the Rawalpindi &amp; Chakwal demo fields to explore live weather charts and leaf scans.
+              <h2 className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-white leading-tight text-balance">
+                Three Published Rules. Delivered Clearly.
+              </h2>
+              <div className="flex items-center gap-3 max-w-[140px]" aria-hidden="true">
+                <span className="h-px flex-1 bg-slate-200 dark:bg-white/20" />
+                <Leaf className="w-3.5 h-3.5 text-[#0D5224] dark:text-[#A7D86C]" />
+                <span className="h-px flex-1 bg-slate-200 dark:bg-white/20" />
+              </div>
+              <p className="text-sm text-slate-600 dark:text-[#C2DEC9] leading-relaxed">
+                Every risk warning displays the exact humid hours, temperature bounds, and consecutive wet days observed over your plot—plus a ready demo account for instant testing.
               </p>
-              <div className="flex flex-wrap items-center gap-3 pt-1">
+              <div className="pt-2 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
                   onClick={() => onOpenAuth('register')}
-                  className="px-5 py-2.5 text-sm font-semibold text-[#0D5224] bg-[#BEE395] hover:bg-[#CFF0AA] rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] hover:from-[#7A9E46] hover:to-[#96BC59] rounded-xl transition-all whitespace-nowrap cursor-pointer"
                 >
                   Start Monitoring Free
                 </button>
                 <button
                   type="button"
                   onClick={() => onOpenAuth('login')}
-                  className="px-5 py-2.5 text-sm font-semibold text-white border border-white/30 hover:bg-white/10 rounded-md transition-colors whitespace-nowrap cursor-pointer"
+                  className="px-5 py-2.5 text-sm font-semibold text-[#0D5224] dark:text-white bg-[#F2F9E9] hover:bg-[#E4F3D0] dark:bg-white/[0.08] dark:hover:bg-white/[0.15] border border-[#CBE6AB] dark:border-white/25 rounded-xl transition-colors whitespace-nowrap cursor-pointer"
                 >
                   Sign In / Demo
                 </button>
               </div>
             </div>
+
+            <div className="lg:col-span-7 grid grid-cols-1 sm:grid-cols-3 gap-4 border border-slate-200 dark:border-white/12 rounded-2xl p-5 bg-[#FAFDF7] dark:bg-white/[0.03]">
+              <div className="text-center space-y-2.5 p-2">
+                <div className="w-16 h-16 rounded-full mx-auto bg-white dark:bg-white/[0.08] border border-[#CFE6B0] dark:border-white/20 flex items-center justify-center font-display text-lg font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+                  48h
+                </div>
+                <div className="text-xs font-bold tracking-wide text-slate-900 dark:text-white uppercase">
+                  Hutton Criteria
+                </div>
+                <p className="text-xs text-slate-600 dark:text-[#B6D5C4] leading-relaxed">
+                  2 consecutive days with min temp &ge; 10 °C and &ge; 6h RH &ge; 90%.
+                </p>
+              </div>
+
+              <div className="text-center space-y-2.5 p-2">
+                <div className="w-16 h-16 rounded-full mx-auto bg-white dark:bg-white/[0.08] border border-[#CFE6B0] dark:border-white/20 flex items-center justify-center font-display text-lg font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+                  10h+
+                </div>
+                <div className="text-xs font-bold tracking-wide text-slate-900 dark:text-white uppercase">
+                  Thurston Period
+                </div>
+                <p className="text-xs text-slate-600 dark:text-[#B6D5C4] leading-relaxed">
+                  Prolonged RH &gt; 90% inside 15.6–25.0 °C across wet days.
+                </p>
+              </div>
+
+              <div className="text-center space-y-2.5 p-2">
+                <div className="w-16 h-16 rounded-full mx-auto bg-white dark:bg-white/[0.08] border border-[#CFE6B0] dark:border-white/20 flex items-center justify-center font-display text-lg font-bold text-[#0D5224] dark:text-[#A7D86C] tabular-nums">
+                  7d
+                </div>
+                <div className="text-xs font-bold tracking-wide text-slate-900 dark:text-white uppercase">
+                  JHULSACAST
+                </div>
+                <p className="text-xs text-slate-600 dark:text-[#B6D5C4] leading-relaxed">
+                  &ge; 90h RH &gt; 85% and &ge; 115h inside 7.2–26.6 °C window.
+                </p>
+              </div>
+            </div>
           </div>
         </section>
 
-        {/* About & Quiet Footer */}
+        {/* Quiet Footer Strip */}
         <footer
           id="about"
-          className="px-6 sm:px-10 lg:px-14 py-8 bg-[#F4FAEC] border-t border-[#DCECC6] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600"
+          className="pt-6 border-t border-slate-200 dark:border-white/12 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4 text-xs text-slate-600 dark:text-[#9BBDA9]"
         >
           <div>
-            <span className="font-bold text-[#0D5224]">PotatoGuard AI</span> · Built for potato farmers, agricultural workers, students, and researchers (PMAS-Arid Agriculture University, Rawalpindi).
+            <span className="font-bold text-slate-900 dark:text-white">PotatoGuard AI</span> · Built for potato farmers, agricultural workers, students, and researchers (PMAS-Arid Agriculture University, Rawalpindi).
           </div>
           <div className="flex items-center gap-5 shrink-0">
             <button
               type="button"
               onClick={() => onOpenAuth('login')}
-              className="font-semibold text-[#0D5224] hover:underline cursor-pointer"
+              className="font-semibold text-[#0D5224] dark:text-[#A7D86C] hover:underline cursor-pointer"
             >
               Farmer Login
             </button>
             <button
               type="button"
               onClick={() => onOpenAuth('register')}
-              className="font-semibold text-[#0D5224] hover:underline cursor-pointer"
+              className="font-semibold text-[#0D5224] dark:text-[#A7D86C] hover:underline cursor-pointer"
             >
               Register Farm
             </button>

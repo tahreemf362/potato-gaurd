@@ -256,7 +256,6 @@ export function FarmMapPicker({
           void fallbackToApproxLocation('GPS permission was blocked by browser or preview settings.');
           return;
         }
-        // Retry once with standard (non-high-accuracy) location for desktop browsers
         navigator.geolocation.getCurrentPosition(
           onSuccess,
           () => {
@@ -276,7 +275,7 @@ export function FarmMapPicker({
         <form onSubmit={handleMapSearch} className="flex-1 flex items-center gap-2">
           <div className="relative flex-1">
             <Search
-              className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2"
+              className="w-4 h-4 text-slate-400 dark:text-[#9BBDA9] absolute left-3 top-1/2 -translate-y-1/2"
               aria-hidden="true"
             />
             <input
@@ -285,13 +284,13 @@ export function FarmMapPicker({
               onChange={(e) => setSearchText(e.target.value)}
               placeholder="Search city, town, or area to jump on map (e.g. Okara, Taxila)"
               aria-label="Search map location"
-              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D5224] focus:border-[#0D5224]"
+              className="w-full pl-9 pr-3 py-2 text-xs sm:text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-[#7DA38E] bg-white dark:bg-[#061A14]/80 border border-slate-300 dark:border-white/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D5224] dark:focus:ring-[#97C95C] focus:border-[#0D5224] dark:focus:border-[#97C95C]"
             />
           </div>
           <button
             type="submit"
             disabled={searching}
-            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-[#0D5224] hover:bg-[#146B31] disabled:opacity-60 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-4 py-2 text-xs font-semibold text-white bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] hover:from-[#7A9E46] hover:to-[#96BC59] disabled:opacity-60 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
           >
             {searching && <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />}
             <span>Find on Map</span>
@@ -303,7 +302,7 @@ export function FarmMapPicker({
             type="button"
             disabled={locatingGps}
             onClick={handleUseGps}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0D5224] bg-[#F2F9E9] hover:bg-[#E4F3D0] border border-[#CBE6AB] rounded-lg whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0D5224] dark:text-[#E5F7CE] bg-[#F2F9E9] dark:bg-[#6E8F3E]/25 hover:bg-[#E4F3D0] dark:hover:bg-[#6E8F3E]/40 border border-[#CBE6AB] dark:border-[#A7D86C]/35 rounded-lg whitespace-nowrap cursor-pointer"
           >
             {locatingGps ? (
               <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -316,9 +315,9 @@ export function FarmMapPicker({
           <button
             type="button"
             onClick={() => setMapStyle((s) => (s === 'street' ? 'satellite' : 'street'))}
-            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 bg-white hover:bg-slate-50 border border-slate-300 rounded-lg whitespace-nowrap cursor-pointer"
+            className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-slate-700 dark:text-white bg-white dark:bg-white/[0.08] hover:bg-slate-50 dark:hover:bg-white/[0.15] border border-slate-300 dark:border-white/20 rounded-lg whitespace-nowrap cursor-pointer"
           >
-            <Layers className="w-3.5 h-3.5" aria-hidden="true" />
+            <Layers className="w-3.5 h-3.5 text-[#0D5224] dark:text-[#A7D86C]" aria-hidden="true" />
             <span>{mapStyle === 'street' ? 'Satellite View' : 'Street View'}</span>
           </button>
         </div>
@@ -326,13 +325,13 @@ export function FarmMapPicker({
 
       {searchResults.length > 1 && (
         <div className="flex flex-wrap items-center gap-1.5">
-          <span className="text-xs text-slate-500">Matches:</span>
+          <span className="text-xs text-slate-500 dark:text-[#9BBDA9]">Matches:</span>
           {searchResults.map((match) => (
             <button
               key={match.id}
               type="button"
               onClick={() => handleSelectSearchMatch(match)}
-              className="px-2.5 py-1 text-xs bg-slate-50 hover:bg-[#F2F9E9] border border-slate-200 rounded text-slate-700 cursor-pointer"
+              className="px-2.5 py-1 text-xs bg-slate-50 dark:bg-white/[0.06] hover:bg-[#F2F9E9] dark:hover:bg-white/[0.14] border border-slate-200 dark:border-white/15 rounded text-slate-700 dark:text-[#D6EBDC] cursor-pointer"
             >
               {match.displayName}
             </button>
@@ -341,7 +340,7 @@ export function FarmMapPicker({
       )}
 
       {mapNotice && (
-        <div className="px-3.5 py-2 text-xs text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-lg">
+        <div className="px-3.5 py-2 text-xs text-emerald-900 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/35 rounded-lg">
           {mapNotice}
         </div>
       )}
@@ -349,23 +348,23 @@ export function FarmMapPicker({
       {mapError && (
         <div
           role="alert"
-          className="px-3.5 py-2 text-xs text-rose-800 bg-rose-50 border border-rose-200 rounded-lg"
+          className="px-3.5 py-2 text-xs text-rose-800 dark:text-rose-200 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/35 rounded-lg"
         >
           {mapError}
         </div>
       )}
 
-      {/* Map Viewport (explicit height prevents 0x0 collapse) */}
+      {/* Map Viewport */}
       <div
         ref={containerRef}
-        className="h-[320px] sm:h-[380px] w-full rounded-xl overflow-hidden border border-slate-200 z-0"
+        className="h-[320px] sm:h-[380px] w-full rounded-xl overflow-hidden border border-slate-200 dark:border-white/20 z-0"
       />
 
-      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#9BBDA9]">
         <span>
           Click anywhere on the map or drag the dark green pin to set the exact farm boundary. Light green pins show your other saved farms.
         </span>
-        <span className="font-mono tabular-nums text-slate-700">
+        <span className="font-mono tabular-nums text-slate-700 dark:text-[#D6EBDC]">
           Pin: {latitude.toFixed(4)}, {longitude.toFixed(4)}
         </span>
       </div>

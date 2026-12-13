@@ -1,6 +1,7 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import {
   CloudSun,
+  Leaf,
   Loader2,
   MapPin,
   Plus,
@@ -214,16 +215,25 @@ export function FarmProfileView({
 
   return (
     <div className="space-y-6">
-      {/* Engaging Farm & Map Header Banner */}
-      <section className="bg-gradient-to-r from-[#0D5224] via-[#156B34] to-[#1D7E42] text-white rounded-2xl p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
-        <div className="space-y-1.5">
-          <div className="text-xs font-semibold text-[#BEE395]">
+      {/* Frosted Farm & Map Header Banner */}
+      <section className="pg-glass rounded-2xl p-6 sm:p-7 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5 relative overflow-hidden">
+        <div
+          aria-hidden="true"
+          className="pointer-events-none absolute -top-20 -right-16 w-72 h-72 rounded-full bg-emerald-400/10 blur-3xl"
+        />
+        <div className="space-y-2 relative">
+          <div className="text-xs font-semibold text-[#0D5224] dark:text-[#A7D86C]">
             {farms.length} Saved Potato Farm(s) · Interactive Street &amp; Satellite Map
           </div>
-          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight">
+          <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-slate-900 dark:text-white">
             {creatingNew ? 'Add a New Potato Farm' : 'My Farms & Field Map'}
           </h1>
-          <p className="text-sm text-emerald-100/90 max-w-2xl leading-relaxed">
+          <div className="flex items-center gap-2.5 text-[#0D5224] dark:text-[#A7D86C]" aria-hidden="true">
+            <span className="h-px w-10 bg-emerald-900/15 dark:bg-white/20" />
+            <Leaf className="w-3.5 h-3.5" />
+            <span className="h-px w-10 bg-emerald-900/15 dark:bg-white/20" />
+          </div>
+          <p className="text-sm text-slate-600 dark:text-[#D6EBDC] max-w-2xl leading-relaxed">
             Pick a saved farm below or add any new field—search your town, toggle Satellite View, or drag the green pin to get exact local weather and crop alerts.
           </p>
         </div>
@@ -231,10 +241,10 @@ export function FarmProfileView({
         <button
           type="button"
           onClick={creatingNew ? handleCancel : startCreateNew}
-          className={`inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer transition-colors ${
+          className={`relative inline-flex items-center gap-1.5 px-4 py-2.5 text-xs font-semibold rounded-lg whitespace-nowrap shrink-0 cursor-pointer transition-all ${
             creatingNew
-              ? 'text-white bg-white/15 border border-white/30 hover:bg-white/25'
-              : 'text-[#0D5224] bg-[#BEE395] hover:bg-[#D1F1AD]'
+              ? 'text-[#0D5224] dark:text-white bg-[#F2F9E9] dark:bg-white/[0.08] border border-[#CBE6AB] dark:border-white/20 hover:bg-[#E4F3D0] dark:hover:bg-white/[0.15]'
+              : 'text-white bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] hover:from-[#7A9E46] hover:to-[#96BC59] shadow-sm'
           }`}
         >
           {!creatingNew && <Plus className="w-4 h-4" aria-hidden="true" />}
@@ -243,12 +253,12 @@ export function FarmProfileView({
       </section>
 
       {/* Saved Farms Selector Strip */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 space-y-3">
+      <section className="pg-glass rounded-xl p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-sm font-bold text-slate-900">
+          <h2 className="text-sm font-bold text-slate-900 dark:text-white">
             Your Potato Fields ({farms.length})
           </h2>
-          <span className="text-xs text-slate-500">
+          <span className="text-xs text-slate-500 dark:text-[#9BBDA9]">
             Click any card to view or update its location and growth stage
           </span>
         </div>
@@ -266,19 +276,23 @@ export function FarmProfileView({
                 }}
                 className={`text-left p-4 rounded-xl border transition-colors cursor-pointer ${
                   isSelected
-                    ? 'bg-[#F2F9E9] border-2 border-[#0D5224]'
-                    : 'bg-[#FAFDF7] border-slate-200 hover:bg-[#F2F9E9]/60'
+                    ? 'bg-[#F2F9E9] border-2 border-[#0D5224] dark:bg-[#6E8F3E]/22 dark:border-[#97C95C]'
+                    : 'bg-[#FAFDF7] border-slate-200 hover:bg-[#F2F9E9]/60 dark:bg-white/[0.05] dark:border-white/14 dark:hover:bg-white/[0.09]'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2">
-                  <span className="font-bold text-sm text-[#0D5224] truncate">{farm.name}</span>
-                  <span className="text-xs font-mono font-semibold tabular-nums text-slate-700 shrink-0">
+                  <span className="font-bold text-sm text-[#0D5224] dark:text-white truncate">
+                    {farm.name}
+                  </span>
+                  <span className="text-xs font-mono font-semibold tabular-nums text-slate-700 dark:text-[#A7D86C] shrink-0">
                     {farm.areaAcres} acres
                   </span>
                 </div>
-                <div className="mt-1 text-xs text-slate-600 truncate">{farm.locationName}</div>
-                <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500">
-                  <span className="inline-flex items-center gap-1 truncate text-[#146B31] font-medium">
+                <div className="mt-1 text-xs text-slate-600 dark:text-[#C2DEC9] truncate">
+                  {farm.locationName}
+                </div>
+                <div className="mt-2 flex items-center justify-between gap-2 text-xs text-slate-500 dark:text-[#9BBDA9]">
+                  <span className="inline-flex items-center gap-1 truncate text-[#146B31] dark:text-[#A7D86C] font-medium">
                     <Sprout className="w-3.5 h-3.5 shrink-0" aria-hidden="true" />
                     <span>{farm.growthStage}</span>
                   </span>
@@ -293,7 +307,7 @@ export function FarmProfileView({
       </section>
 
       {message && (
-        <div className="px-4 py-3 text-sm text-emerald-900 bg-emerald-50 border border-emerald-200 rounded-xl">
+        <div className="px-4 py-3 text-sm text-emerald-900 dark:text-emerald-200 bg-emerald-50 dark:bg-emerald-500/15 border border-emerald-200 dark:border-emerald-400/35 rounded-xl">
           {message}
         </div>
       )}
@@ -301,25 +315,25 @@ export function FarmProfileView({
       {error && (
         <div
           role="alert"
-          className="px-4 py-3 text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-xl"
+          className="px-4 py-3 text-sm text-rose-800 dark:text-rose-200 bg-rose-50 dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/35 rounded-xl"
         >
           {error}
         </div>
       )}
 
-      {/* Interactive Farm Map + Exact Farm Info Snapshot */}
-      <section className="bg-white border border-slate-200 rounded-xl p-5 sm:p-6 space-y-5">
+      {/* Interactive Farm Map */}
+      <section className="pg-glass rounded-xl p-5 sm:p-6 space-y-5">
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
           <div>
-            <h2 className="text-base font-bold text-slate-900">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
               1. Pin Your Exact Farm on the Map
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-[#9BBDA9] mt-0.5">
               Search a town, switch to Satellite View, or drag the dark green pin right onto your potato field
             </p>
           </div>
           {loadingPinInfo && (
-            <span className="inline-flex items-center gap-1.5 text-xs text-[#0D5224] font-medium">
+            <span className="inline-flex items-center gap-1.5 text-xs text-[#0D5224] dark:text-[#A7D86C] font-medium">
               <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
               <span>Fetching live weather for pin...</span>
             </span>
@@ -343,40 +357,44 @@ export function FarmProfileView({
 
         {/* Exact Farm Location & Live Weather Preview Strip */}
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
-          <div className="p-3.5 bg-[#F4FAEC] border border-[#DCECC6] rounded-xl">
-            <div className="text-slate-500 font-medium">Pinned Place</div>
-            <div className="mt-1 font-bold text-[#0D5224] truncate">
+          <div className="p-3.5 bg-[#F4FAEC] dark:bg-[#6E8F3E]/15 border border-[#DCECC6] dark:border-[#A7D86C]/30 rounded-xl">
+            <div className="text-slate-500 dark:text-[#A7D86C] font-medium">Pinned Place</div>
+            <div className="mt-1 font-bold text-[#0D5224] dark:text-white truncate">
               {locationName || 'Click map to resolve'}
             </div>
-            <div className="mt-0.5 font-mono tabular-nums text-slate-500">
+            <div className="mt-0.5 font-mono tabular-nums text-slate-500 dark:text-[#B6D5C4]">
               {latitude.toFixed(4)}° N, {longitude.toFixed(4)}° E
             </div>
           </div>
 
-          <div className="p-3.5 bg-amber-50/70 border border-amber-200 rounded-xl">
-            <div className="text-amber-900 font-medium">Live Air Temperature</div>
-            <div className="mt-1 text-base font-bold text-slate-900 font-mono tabular-nums">
+          <div className="p-3.5 bg-amber-50/75 dark:bg-amber-500/[0.08] border border-amber-200 dark:border-amber-400/25 rounded-xl">
+            <div className="text-amber-900 dark:text-amber-200 font-medium">
+              Live Air Temperature
+            </div>
+            <div className="mt-1 text-base font-bold text-slate-900 dark:text-white font-mono tabular-nums">
               {displayedWeather ? `${displayedWeather.current.temperature} °C` : '—'}
             </div>
-            <div className="text-slate-600">At exact field pin</div>
+            <div className="text-slate-600 dark:text-[#9BBDA9]">At exact field pin</div>
           </div>
 
-          <div className="p-3.5 bg-sky-50/70 border border-sky-200 rounded-xl">
-            <div className="text-sky-900 font-medium">Humidity &amp; 24h Rain</div>
-            <div className="mt-1 text-base font-bold text-slate-900 font-mono tabular-nums">
+          <div className="p-3.5 bg-sky-50/75 dark:bg-sky-500/[0.08] border border-sky-200 dark:border-sky-400/25 rounded-xl">
+            <div className="text-sky-900 dark:text-sky-200 font-medium">
+              Humidity &amp; 24h Rain
+            </div>
+            <div className="mt-1 text-base font-bold text-slate-900 dark:text-white font-mono tabular-nums">
               {displayedWeather
                 ? `${displayedWeather.current.relativeHumidity}% · ${displayedWeather.current.precipitation24h} mm`
                 : '—'}
             </div>
-            <div className="text-slate-600">Live Open-Meteo feed</div>
+            <div className="text-slate-600 dark:text-[#9BBDA9]">Live Open-Meteo feed</div>
           </div>
 
-          <div className="p-3.5 bg-teal-50/70 border border-teal-200 rounded-xl">
-            <div className="text-teal-900 font-medium">7-Day Outlook</div>
-            <div className="mt-1 text-slate-700 leading-relaxed line-clamp-2">
+          <div className="p-3.5 bg-teal-50/75 dark:bg-teal-500/[0.08] border border-teal-200 dark:border-teal-400/25 rounded-xl">
+            <div className="text-teal-900 dark:text-teal-200 font-medium">7-Day Outlook</div>
+            <div className="mt-1 text-slate-700 dark:text-[#D6EBDC] leading-relaxed line-clamp-2">
               {displayedWeather ? (
                 <span className="inline-flex items-start gap-1">
-                  <CloudSun className="w-3.5 h-3.5 text-[#0D5224] mt-0.5 shrink-0" aria-hidden="true" />
+                  <CloudSun className="w-3.5 h-3.5 text-[#0D5224] dark:text-[#A7D86C] mt-0.5 shrink-0" aria-hidden="true" />
                   <span>{displayedWeather.summaryText}</span>
                 </span>
               ) : (
@@ -390,15 +408,15 @@ export function FarmProfileView({
       {/* Farm & Potato Crop Details Form */}
       <form onSubmit={handleSubmit} className="space-y-6">
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-            <h2 className="text-base font-bold text-slate-900">
+          <section className="pg-glass rounded-xl p-6 space-y-4">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
               {creatingNew ? '2. New Farm Name & Size' : '2. Farm Name & Size'}
             </h2>
 
             <div>
               <label
                 htmlFor="farm-name"
-                className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5"
+                className="block text-xs font-semibold text-slate-600 dark:text-[#B6D5C4] uppercase tracking-wider mb-1.5"
               >
                 Farm Name
               </label>
@@ -409,14 +427,14 @@ export function FarmProfileView({
                 value={name}
                 onChange={(e) => setName(e.target.value)}
                 placeholder="e.g. Okara North Plot"
-                className="w-full px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D5224] focus:border-[#0D5224]"
+                className="w-full px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-[#7DA38E] bg-white dark:bg-[#061A14]/80 border border-slate-300 dark:border-white/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D5224] dark:focus:ring-[#97C95C] focus:border-[#0D5224] dark:focus:border-[#97C95C]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="farm-location"
-                className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5"
+                className="block text-xs font-semibold text-slate-600 dark:text-[#B6D5C4] uppercase tracking-wider mb-1.5"
               >
                 Location Name
               </label>
@@ -428,13 +446,13 @@ export function FarmProfileView({
                   value={locationName}
                   onChange={(e) => setLocationName(e.target.value)}
                   placeholder="Rawalpindi, Pakistan"
-                  className="flex-1 px-3.5 py-2 text-sm border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D5224] focus:border-[#0D5224]"
+                  className="flex-1 px-3.5 py-2 text-sm text-slate-900 dark:text-white placeholder-slate-400 dark:placeholder-[#7DA38E] bg-white dark:bg-[#061A14]/80 border border-slate-300 dark:border-white/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D5224] dark:focus:ring-[#97C95C] focus:border-[#0D5224] dark:focus:border-[#97C95C]"
                 />
                 <button
                   type="button"
                   disabled={geocoding}
                   onClick={handleLookupLocation}
-                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0D5224] bg-[#F2F9E9] hover:bg-[#E4F3D0] border border-[#CBE6AB] rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-3 py-2 text-xs font-semibold text-[#0D5224] dark:text-[#E5F7CE] bg-[#F2F9E9] dark:bg-[#6E8F3E]/25 hover:bg-[#E4F3D0] dark:hover:bg-[#6E8F3E]/40 border border-[#CBE6AB] dark:border-[#A7D86C]/35 rounded-lg whitespace-nowrap shrink-0 cursor-pointer"
                 >
                   {geocoding ? (
                     <Loader2 className="w-3.5 h-3.5 animate-spin" aria-hidden="true" />
@@ -444,7 +462,7 @@ export function FarmProfileView({
                   <span>Find Coords</span>
                 </button>
               </div>
-              <p className="mt-1.5 text-xs text-slate-500 font-mono tabular-nums">
+              <p className="mt-1.5 text-xs text-slate-500 dark:text-[#9BBDA9] font-mono tabular-nums">
                 Pinned coordinates: {latitude.toFixed(4)}° N, {longitude.toFixed(4)}° E
               </p>
 
@@ -457,7 +475,7 @@ export function FarmProfileView({
                       onClick={() => {
                         void handlePinMoved(m.latitude, m.longitude, m.displayName);
                       }}
-                      className="px-2 py-1 text-xs bg-slate-50 hover:bg-slate-100 border border-slate-200 rounded text-slate-700 cursor-pointer"
+                      className="px-2 py-1 text-xs bg-slate-50 dark:bg-white/[0.06] hover:bg-slate-100 dark:hover:bg-white/[0.14] border border-slate-200 dark:border-white/15 rounded text-slate-700 dark:text-[#D6EBDC] cursor-pointer"
                     >
                       {m.displayName}
                     </button>
@@ -469,7 +487,7 @@ export function FarmProfileView({
             <div>
               <label
                 htmlFor="farm-area"
-                className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5"
+                className="block text-xs font-semibold text-slate-600 dark:text-[#B6D5C4] uppercase tracking-wider mb-1.5"
               >
                 Field Area (Acres)
               </label>
@@ -481,18 +499,20 @@ export function FarmProfileView({
                 required
                 value={areaAcres}
                 onChange={(e) => setAreaAcres(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D5224] focus:border-[#0D5224]"
+                className="w-full px-3.5 py-2 text-sm font-mono tabular-nums text-slate-900 dark:text-white bg-white dark:bg-[#061A14]/80 border border-slate-300 dark:border-white/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D5224] dark:focus:ring-[#97C95C] focus:border-[#0D5224] dark:focus:border-[#97C95C]"
               />
             </div>
           </section>
 
-          <section className="bg-white border border-slate-200 rounded-xl p-6 space-y-4">
-            <h2 className="text-base font-bold text-slate-900">3. Potato Crop &amp; Growth Stage</h2>
+          <section className="pg-glass rounded-xl p-6 space-y-4">
+            <h2 className="text-base font-bold text-slate-900 dark:text-white">
+              3. Potato Crop &amp; Growth Stage
+            </h2>
 
             <div>
               <label
                 htmlFor="crop-planting-date"
-                className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5"
+                className="block text-xs font-semibold text-slate-600 dark:text-[#B6D5C4] uppercase tracking-wider mb-1.5"
               >
                 Planting Date
               </label>
@@ -502,14 +522,14 @@ export function FarmProfileView({
                 required
                 value={plantingDate}
                 onChange={(e) => setPlantingDate(e.target.value)}
-                className="w-full px-3.5 py-2 text-sm font-mono tabular-nums border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D5224] focus:border-[#0D5224]"
+                className="w-full px-3.5 py-2 text-sm font-mono tabular-nums text-slate-900 dark:text-white bg-white dark:bg-[#061A14]/80 border border-slate-300 dark:border-white/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D5224] dark:focus:ring-[#97C95C] focus:border-[#0D5224] dark:focus:border-[#97C95C] dark:[color-scheme:dark]"
               />
             </div>
 
             <div>
               <label
                 htmlFor="crop-growth-stage"
-                className="block text-xs font-semibold text-slate-600 uppercase tracking-wider mb-1.5"
+                className="block text-xs font-semibold text-slate-600 dark:text-[#B6D5C4] uppercase tracking-wider mb-1.5"
               >
                 Current Growth Stage
               </label>
@@ -517,15 +537,19 @@ export function FarmProfileView({
                 id="crop-growth-stage"
                 value={growthStage}
                 onChange={(e) => setGrowthStage(e.target.value as GrowthStage)}
-                className="w-full px-3.5 py-2 text-sm bg-white border border-slate-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D5224] focus:border-[#0D5224]"
+                className="w-full px-3.5 py-2 text-sm text-slate-900 dark:text-white bg-white dark:bg-[#061A14]/80 border border-slate-300 dark:border-white/20 rounded-lg focus:outline-none focus:ring-2 focus:ring-[#0D5224] dark:focus:ring-[#97C95C] focus:border-[#0D5224] dark:focus:border-[#97C95C]"
               >
                 {GROWTH_STAGES.map((stage) => (
-                  <option key={stage} value={stage}>
+                  <option
+                    key={stage}
+                    value={stage}
+                    className="bg-white dark:bg-[#09241B] text-slate-900 dark:text-white"
+                  >
                     {stage}
                   </option>
                 ))}
               </select>
-              <p className="mt-2 text-xs text-slate-600 leading-relaxed">
+              <p className="mt-2 text-xs text-slate-600 dark:text-[#9BBDA9] leading-relaxed">
                 Advice adjusts automatically across crop stages: Emergence &rarr; Vegetative growth &rarr; Tuber initiation &rarr; Tuber bulking &rarr; Maturity.
               </p>
             </div>
@@ -537,7 +561,7 @@ export function FarmProfileView({
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-[#0D5224] hover:bg-[#146B31] disabled:opacity-60 rounded-lg transition-colors whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-2 px-5 py-2.5 text-sm font-semibold text-white bg-gradient-to-r from-[#6E8F3E] to-[#87AB4E] hover:from-[#7A9E46] hover:to-[#96BC59] disabled:opacity-60 rounded-lg shadow-sm transition-all whitespace-nowrap cursor-pointer"
             >
               {saving && <Loader2 className="w-4 h-4 animate-spin" aria-hidden="true" />}
               <span>{creatingNew ? 'Save New Farm & Check Risk' : 'Save Farm Changes'}</span>
@@ -546,7 +570,7 @@ export function FarmProfileView({
             <button
               type="button"
               onClick={handleCancel}
-              className="px-4 py-2.5 text-sm font-medium text-slate-700 bg-white border border-slate-300 hover:bg-slate-50 rounded-lg whitespace-nowrap cursor-pointer"
+              className="px-4 py-2.5 text-sm font-medium text-slate-700 dark:text-white bg-white dark:bg-white/[0.08] border border-slate-300 dark:border-white/20 hover:bg-slate-50 dark:hover:bg-white/[0.15] rounded-lg whitespace-nowrap cursor-pointer"
             >
               Reset
             </button>
@@ -556,7 +580,7 @@ export function FarmProfileView({
             <button
               type="button"
               onClick={() => onDeleteFarm(activeFarm.id)}
-              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-700 bg-white border border-rose-200 hover:bg-rose-50 rounded-lg whitespace-nowrap cursor-pointer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-semibold text-rose-700 dark:text-rose-200 bg-white dark:bg-rose-500/15 border border-rose-200 dark:border-rose-400/30 hover:bg-rose-50 dark:hover:bg-rose-500/25 rounded-lg whitespace-nowrap cursor-pointer"
             >
               <Trash2 className="w-3.5 h-3.5" aria-hidden="true" />
               <span>Delete Farm</span>

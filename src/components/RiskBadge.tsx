@@ -12,17 +12,20 @@ export function RiskBadge({ level, size = 'md' }: RiskBadgeProps) {
     { container: string; label: string; Icon: typeof CheckCircle2 }
   > = {
     Low: {
-      container: 'bg-emerald-50 text-emerald-800 border-emerald-200',
+      container:
+        'bg-emerald-50 text-emerald-800 border-emerald-200 dark:bg-emerald-500/15 dark:text-emerald-200 dark:border-emerald-400/35',
       label: 'LOW',
       Icon: CheckCircle2,
     },
     Medium: {
-      container: 'bg-amber-50 text-amber-800 border-amber-200',
+      container:
+        'bg-amber-50 text-amber-800 border-amber-200 dark:bg-amber-500/15 dark:text-amber-200 dark:border-amber-400/35',
       label: 'MEDIUM',
       Icon: AlertTriangle,
     },
     High: {
-      container: 'bg-rose-50 text-rose-800 border-rose-200',
+      container:
+        'bg-rose-50 text-rose-800 border-rose-200 dark:bg-rose-500/15 dark:text-rose-200 dark:border-rose-400/35',
       label: 'HIGH',
       Icon: ShieldAlert,
     },

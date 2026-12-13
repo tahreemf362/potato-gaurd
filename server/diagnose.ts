@@ -10,10 +10,10 @@ import type {
 const ALLOWED_MIME_TYPES = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 function getGenAIClient(): GoogleGenAI {
-  const apiKey = process.env.GEMINI_API_KEY;
+  const apiKey = process.env.GEMINI_API_KEY?.trim();
   if (!apiKey || apiKey === 'MY_GEMINI_API_KEY') {
     throw new Error(
-      'GEMINI_API_KEY is not configured. Add a valid key in Settings -> Secrets to run leaf image analysis.'
+      'GEMINI_API_KEY is not configured. Add GEMINI_API_KEY in Vercel (Project -> Settings -> Environment Variables) or AI Studio Secrets, then redeploy.'
     );
   }
   return new GoogleGenAI({
